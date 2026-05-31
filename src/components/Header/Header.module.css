@@ -1,0 +1,238 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90%;
+  max-width: 960px; /* Centered compact capsule width matching reference layout */
+  height: 64px;
+  padding: 0 12px 0 24px;
+  background: rgba(8, 17, 32, 0.4);
+  /* NOTE: keep this a single blur() — combining blur() with saturate() makes
+     Next/Turbopack's lightningcss drop the whole backdrop-filter declaration. */
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  
+  /* Connected to the top, bottom is rounded */
+  border-top: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 24px 24px;
+  
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+
+/* Scrolled Capsule styling */
+.scrolled .container {
+  background: rgba(5, 8, 22, 0.55);
+  border-color: rgba(0, 217, 255, 0.22);
+  box-shadow: 
+    0 20px 45px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.05),
+    0 0 20px rgba(0, 217, 255, 0.05);
+}
+
+.logoGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.logoImage {
+  height: 24px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.desktopNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 4px;
+  border-radius: 30px;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  font-family: var(--font-headings);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 8px 18px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+/* Hover only non-active links so the active pill keeps its cyan fill */
+.navLink:not(.activeNavLink):hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.activeNavLink {
+  color: #050816 !important;
+  background: var(--color-cyan);
+  box-shadow: 0 0 12px rgba(0, 217, 255, 0.35);
+  font-weight: 700;
+}
+
+.activeNavLink:hover {
+  background: var(--color-cyan);
+  box-shadow: 0 0 16px rgba(0, 217, 255, 0.5);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerCta {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  color: #050816;
+  border: none;
+  font-family: var(--font-headings);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 30px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+}
+
+.headerCta:hover {
+  background: var(--color-cyan);
+  color: #050816;
+  box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+}
+
+.mobileMenuToggle {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Mobile panel drawer */
+.mobileMenuPanel {
+  position: fixed;
+  top: 64px;
+  left: 5%;
+  right: 5%;
+  background: rgba(5, 8, 22, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 9999;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobileNavLink {
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: var(--font-headings);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.mobileNavLink:hover, .mobileActiveLink {
+  color: var(--color-cyan);
+  background: rgba(0, 217, 255, 0.05);
+}
+
+.mobileCta {
+  background: #ffffff;
+  color: #050816;
+  border: none;
+  font-family: var(--font-headings);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.mobileCta:hover {
+  background: var(--color-cyan);
+  color: #050816;
+}
+
+@media (max-width: 820px) {
+  .desktopNav {
+    display: none;
+  }
+  .mobileMenuToggle {
+    display: block;
+  }
+  .headerCta {
+    display: none;
+  }
+}

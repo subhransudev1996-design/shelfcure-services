@@ -1,0 +1,866 @@
+/* C:\Projects\SHELFCURE\shelfcure-services\src\components\Hero\Hero.module.css */
+
+.heroSection {
+  position: relative;
+  height: 200vh;
+  width: 100%;
+  background: transparent;
+}
+
+/* ── Sticky viewport wrapper ─────────────────────────────────────────────── */
+.stickyWrapper {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 95px 24px 45px 24px;
+}
+
+/* ── Image-sequence canvas ───────────────────────────────────────────────── */
+.seqCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* ── Dark tint + spotlight overlay above the image frames ───────────────── */
+.seqOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: rgba(5, 8, 22, 0.52);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 50% 36%, rgba(0, 217, 255, 0.09), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 60%, rgba(124, 58, 237, 0.08), transparent 75%);
+}
+
+/* Background Canvas styling */
+.canvasWrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.nodeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Background Ambient Glowing Orbs */
+.glowingOrbs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(150px);
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  animation: orbFloat 25s infinite alternate ease-in-out;
+}
+
+.orb1 {
+  top: 10%;
+  left: 15%;
+  width: 500px;
+  height: 500px;
+  background: var(--color-cyan, #00D9FF);
+}
+
+.orb2 {
+  bottom: 10%;
+  right: 15%;
+  width: 600px;
+  height: 600px;
+  background: var(--color-purple, #7C3AED);
+  animation-delay: -7s;
+}
+
+@keyframes orbFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(60px, -80px) scale(1.15);
+  }
+  100% {
+    transform: translate(-40px, 40px) scale(0.9);
+  }
+}
+
+/* Centered Hero Content Block */
+.heroContent {
+  position: relative;
+  z-index: 10;
+  max-width: 1000px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+/* Live Operational Badge Pill */
+.pillBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(8, 17, 32, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 217, 255, 0.15);
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-cyan, #00D9FF);
+  letter-spacing: 0.08em;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.05),
+    0 0 15px rgba(0, 217, 255, 0.05);
+  margin-bottom: 0px;
+  animation: floatElement 6s infinite ease-in-out;
+}
+
+/* Heartbeat and ECG Badge Animations */
+.heartbeatContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heartIcon {
+  width: 10px;
+  height: 10px;
+  fill: #ff0055;
+  animation: heartPulseRate 1.4s infinite cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform-origin: center;
+}
+
+.heartbeatSvg {
+  width: 28px;
+  height: 12px;
+  display: block;
+}
+
+.heartbeatSvg path {
+  stroke: var(--color-neon-green, #00FFB2);
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: heartbeatPathPulse 2.8s infinite ease-in-out;
+}
+
+@keyframes heartPulseRate {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 2px rgba(255, 0, 85, 0.5));
+  }
+  14% {
+    transform: scale(1.28);
+    filter: drop-shadow(0 0 8px rgba(255, 0, 85, 0.9));
+  }
+  28% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 4px rgba(255, 0, 85, 0.6));
+  }
+  42% {
+    transform: scale(1.35);
+    filter: drop-shadow(0 0 10px rgba(255, 0, 85, 1));
+  }
+  70% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 2px rgba(255, 0, 85, 0.5));
+  }
+}
+
+@keyframes heartbeatPathPulse {
+  0% {
+    stroke-dashoffset: 60;
+  }
+  35% {
+    stroke-dashoffset: 0;
+  }
+  70%, 100% {
+    stroke-dashoffset: -60;
+  }
+}
+
+.badgeLabel {
+  font-weight: 700;
+}
+
+.badgeLine {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.badgeDetails {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Large Centered Headline */
+.title {
+  font-family: var(--font-headings), sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0;
+  max-width: 950px;
+  /* Refined white -> silver metallic finish */
+  background: linear-gradient(180deg, #ffffff 0%, #aebccf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.55));
+}
+
+.gradientText {
+  background: linear-gradient(
+    135deg, 
+    var(--color-cyan, #00D9FF) 0%, 
+    var(--color-purple, #7C3AED) 50%, 
+    var(--color-neon-green, #00FFB2) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 6s linear infinite;
+  filter: drop-shadow(0 0 28px rgba(0, 217, 255, 0.55));
+  display: inline-block;
+}
+
+@keyframes textShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Dynamic Sector morph sub-headline */
+.subtextContainer {
+  font-size: 1.35rem;
+  font-family: var(--font-mono), monospace;
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  height: 48px;
+}
+
+.subtextPrefix {
+  font-weight: 400;
+}
+
+.morphTextWrapper {
+  position: relative;
+  top: -18px;
+  display: inline-block;
+  height: 40px;
+  min-width: 320px;
+  text-align: left;
+}
+
+.sectorMorph {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 30px;
+  color: var(--color-neon-green, #00FFB2);
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(0, 255, 178, 0.08);
+  border: 1px solid rgba(0, 255, 178, 0.25);
+  box-shadow: 0 0 18px rgba(0, 255, 178, 0.15), inset 0 0 12px rgba(0, 255, 178, 0.05);
+  text-shadow: 0 0 12px rgba(0, 255, 178, 0.45);
+}
+
+/* Description paragraph */
+.description {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+  max-width: 660px;
+  margin: 4px auto 8px auto;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Action Buttons */
+.ctaGroup {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.btnPrimaryCenter {
+  background: linear-gradient(135deg, var(--color-cyan, #00D9FF) 0%, var(--color-neon-green, #00FFB2) 100%);
+  color: var(--color-black, #050816);
+  border: none;
+  font-family: var(--font-headings), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 6px 22px rgba(0, 217, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.btnPrimaryCenter::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 30%;
+  height: 200%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  animation: shineSweep 4.5s infinite ease-in-out;
+}
+
+@keyframes shineSweep {
+  0% {
+    left: -60%;
+  }
+  15%, 100% {
+    left: 140%;
+  }
+}
+
+.btnPrimaryCenter:hover {
+  background: linear-gradient(135deg, var(--color-neon-green, #00FFB2) 0%, var(--color-cyan, #00D9FF) 100%);
+  color: var(--color-black, #050816);
+  box-shadow: 0 8px 30px rgba(0, 255, 178, 0.5);
+  transform: translateY(-2px);
+}
+
+.btnSecondaryCenter {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-headings), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: 30px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+
+.btnSecondaryCenter:hover {
+  border-color: var(--color-cyan, #00D9FF);
+  background: rgba(0, 217, 255, 0.05);
+  box-shadow: 0 0 15px rgba(0, 217, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.arrowIcon {
+  margin-left: 8px;
+  transition: transform var(--transition-fast, 0.2s ease);
+}
+
+.btnSecondaryCenter:hover .arrowIcon {
+  transform: translateX(4px);
+}
+
+/* Floating capability cards in the side margins */
+.floatingCards {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.floatCard {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  width: 210px;
+  border-radius: 16px;
+  background: rgba(8, 17, 32, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.06);
+  pointer-events: auto;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* backdrop blur is set inline in the component (Turbopack strips it from CSS modules) */
+
+.floatCard:hover {
+  border-color: rgba(0, 217, 255, 0.35);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 217, 255, 0.12);
+}
+
+.floatCardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.floatCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.floatCardTitle {
+  font-family: var(--font-headings), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.floatCardMeta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* All four cards live in the lower corners, clear of the wide headline.
+   Two stacked low-left, two stacked low-right. */
+.cardTopLeft {
+  bottom: 220px;
+  left: 4%;
+  animation: floatElement 7s infinite ease-in-out;
+}
+
+.cardBottomLeft {
+  bottom: 140px;
+  left: 4%;
+  animation: floatElement 9s infinite ease-in-out;
+  animation-delay: -3s;
+}
+
+.cardTopRight {
+  bottom: 220px;
+  right: 4%;
+  animation: floatElement 8s infinite ease-in-out;
+  animation-delay: -1.5s;
+}
+
+.cardBottomRight {
+  bottom: 140px;
+  right: 4%;
+  animation: floatElement 10s infinite ease-in-out;
+  animation-delay: -5s;
+}
+
+/* Narrow the cards a touch on mid-size screens before hiding them */
+@media (max-width: 1200px) {
+  .floatCard {
+    width: 180px;
+    padding: 10px 12px;
+  }
+  .cardTopLeft, .cardBottomLeft { left: 2%; }
+  .cardTopRight, .cardBottomRight { right: 2%; }
+}
+
+/* Hide side cards when margins get too tight to avoid overlapping the headline */
+@media (max-width: 1080px) {
+  .floatingCards {
+    display: none;
+  }
+}
+
+/* Trust stat chips */
+.trustChips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.trustChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(8, 17, 32, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.3s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+.trustChip strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.trustChip:hover {
+  border-color: rgba(0, 217, 255, 0.4);
+  color: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+
+.chipIcon {
+  color: var(--color-cyan, #00D9FF);
+}
+
+/* Infinite Scrolling Healthcare Partners Marquee */
+.marqueeContainer {
+  width: 100%;
+  margin-top: 40px;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 14px 0;
+  background: rgba(5, 8, 22, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.marqueeTitle {
+  text-align: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.38);
+  letter-spacing: 0.15em;
+}
+
+.marqueeTrack {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+}
+
+.marqueeList {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  width: max-content;
+  animation: scrollMarquee 38s linear infinite;
+  padding-left: 24px;
+}
+
+.marqueeItem {
+  font-family: var(--font-headings), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.marqueeItem:hover {
+  color: #ffffff;
+}
+
+.marqueeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cyan, #00D9FF);
+  opacity: 0.6;
+}
+
+@keyframes scrollMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* DNA Helix Scroll Indicator */
+.scrollIndicator {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.45;
+  transition: all 0.4s ease;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.scrollIndicator:hover {
+  opacity: 0.95;
+  transform: translate(-50%, -4px);
+}
+
+.dnaSvg {
+  width: 32px;
+  height: 48px;
+  display: block;
+}
+
+.scrollText {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.3s ease;
+}
+
+.scrollIndicator:hover .scrollText {
+  color: var(--color-cyan, #00D9FF);
+  text-shadow: 0 0 8px rgba(0, 217, 255, 0.4);
+}
+
+/* DNA Animation rules */
+.dnaPair {
+  transform-origin: 30px center;
+}
+
+.dnaLine {
+  transform-origin: 30px center;
+  animation: dnaRungPulse 2.2s infinite ease-in-out alternate;
+}
+
+.dnaDotLeft {
+  transform-origin: 30px center;
+  animation: dnaLeftSwing 2.2s infinite ease-in-out alternate;
+}
+
+.dnaDotRight {
+  transform-origin: 30px center;
+  animation: dnaRightSwing 2.2s infinite ease-in-out alternate;
+}
+
+@keyframes dnaRungPulse {
+  0% {
+    transform: scaleX(0.1);
+    opacity: 0.1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.5;
+  }
+}
+
+@keyframes dnaLeftSwing {
+  0% {
+    transform: translateX(0px) scale(1);
+  }
+  50% {
+    transform: translateX(12px) scale(0.75);
+  }
+  100% {
+    transform: translateX(24px) scale(1.15);
+  }
+}
+
+@keyframes dnaRightSwing {
+  0% {
+    transform: translateX(0px) scale(1.15);
+  }
+  50% {
+    transform: translateX(-12px) scale(0.75);
+  }
+  100% {
+    transform: translateX(-24px) scale(1);
+  }
+}
+/* Floating Decorations */
+.decorations {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.decorCrossWrapper, .decorSparkWrapper, .decorPulseWrapper {
+  position: absolute;
+  pointer-events: none;
+  animation: floatElement 8s infinite ease-in-out;
+}
+
+.decorCrossWrapper {
+  animation-duration: 7s;
+}
+
+.decorSparkWrapper {
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+.decorPulseWrapper {
+  animation-duration: 11s;
+  animation-delay: -5s;
+}
+
+.floatCross {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 8px rgba(0, 255, 178, 0.4));
+  opacity: 0.6;
+}
+
+.floatSpark {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.4));
+  opacity: 0.7;
+}
+
+.floatPulse {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.3));
+  opacity: 0.45;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .title {
+    font-size: 3.2rem;
+  }
+  .subtextContainer {
+    font-size: 1.15rem;
+  }
+  .morphTextWrapper {
+    min-width: 230px;
+  }
+  .stickyWrapper {
+    padding-top: 140px;
+  }
+}
+
+@media (max-width: 640px) {
+  .decorations {
+    display: none;
+  }
+  .title {
+    font-size: 2.3rem;
+    line-height: 1.25;
+  }
+  .subtextContainer {
+    font-size: 1rem;
+    height: auto;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .morphTextWrapper {
+    min-width: 200px;
+    text-align: center;
+    height: auto;
+  }
+  .sectorMorph {
+    position: static;
+    display: inline-block;
+  }
+  .description {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .ctaGroup {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 280px;
+  }
+  .trustChips {
+    gap: 8px;
+  }
+  .trustChip {
+    font-size: 0.7rem;
+    padding: 6px 12px;
+  }
+  .scrollIndicator {
+    display: none;
+  }
+  .marqueeContainer {
+    margin-top: 70px;
+    padding: 16px 0;
+  }
+  .marqueeList {
+    gap: 32px;
+  }
+  .marqueeItem {
+    font-size: 0.75rem;
+  }
+}

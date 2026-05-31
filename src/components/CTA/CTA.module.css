@@ -1,0 +1,291 @@
+.downloadSectionContainer {
+  width: 100%;
+  position: relative;
+  background: transparent;
+  padding: 80px var(--page-margin, 48px);
+}
+
+/* ── Outer ambient glow behind the card ── */
+.downloadSectionContainer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 100%, rgba(0, 217, 255, 0.07), transparent 65%),
+    radial-gradient(ellipse 40% 50% at 20% 50%, rgba(124, 58, 237, 0.05), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 80% 50%, rgba(0, 255, 178, 0.04), transparent 70%);
+}
+
+.gridContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.gridRow {
+  display: flex;
+  flex-flow: row wrap;
+}
+
+.gridCol {
+  flex: 1 1 auto;
+}
+
+.colMd12 {
+  flex-basis: 100%;
+  max-width: 100%;
+}
+
+/* ── The main card ── */
+.downloadSection {
+  padding-block: 100px;
+  position: relative;
+  width: 100%;
+  transform-origin: center center;
+  border-radius: 24px;
+  /* Distinct background — dark navy, clearly different from page black */
+  background: linear-gradient(135deg, #0b0e1a 0%, #0d1020 40%, #0a0f1c 100%);
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(0, 217, 255, 0.06),
+    0 0 60px rgba(0, 217, 255, 0.1),
+    0 0 120px rgba(124, 58, 237, 0.08),
+    inset 0 0 80px rgba(0, 217, 255, 0.03);
+  overflow: hidden;
+}
+
+/* ── Spotlights inside the card ── */
+.downloadSectionBackdrop {
+  z-index: 0;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 70% at 15% 50%, rgba(0, 217, 255, 0.11), transparent 65%),
+    radial-gradient(ellipse 50% 65% at 85% 50%, rgba(124, 58, 237, 0.10), transparent 65%),
+    radial-gradient(ellipse 35% 45% at 50% 0%, rgba(0, 255, 178, 0.06), transparent 60%);
+}
+
+.particleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* lighter radial vignette — let particles breathe */
+.radialMask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 80% at 50% 50%, transparent 40%, rgba(11, 14, 26, 0.65) 100%);
+}
+
+/* ── Content ── */
+.downloadSectionContent {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 40px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 28px;
+  background: rgba(0, 217, 255, 0.08);
+  border: 1px solid rgba(0, 217, 255, 0.28);
+  border-radius: 9999px;
+  padding: 6px 18px;
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.15), inset 0 0 10px rgba(0, 217, 255, 0.05);
+}
+
+.sparkleIcon {
+  color: var(--color-cyan);
+  animation: pulseGlow 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px rgba(0, 217, 255, 0.9)); }
+  50% { opacity: 0.55; filter: drop-shadow(0 0 2px rgba(0, 217, 255, 0.3)); }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  max-width: 640px;
+}
+
+.title {
+  font-family: var(--font-headings);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  background: linear-gradient(180deg, #ffffff 0%, #aebccf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.6));
+  margin: 0;
+  text-align: center;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--color-cyan);
+  -webkit-text-fill-color: var(--color-cyan);
+  animation: blink 0.8s infinite step-end;
+}
+
+@keyframes blink {
+  from, to { color: transparent; -webkit-text-fill-color: transparent; }
+  50% { color: var(--color-cyan); -webkit-text-fill-color: var(--color-cyan); }
+}
+
+.description {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.65;
+  margin: 0;
+  text-align: center;
+  max-width: 520px;
+}
+
+.downloadSectionCta {
+  margin: 40px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ── Buttons ── */
+.button {
+  font-size: 1rem;
+  font-weight: 500;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 14px 32px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.buttonPrimaryInverse {
+  background: linear-gradient(135deg, var(--color-cyan) 0%, var(--color-neon-green) 100%);
+  color: #050810;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 0 32px rgba(0, 217, 255, 0.35), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.buttonPrimaryInverse:hover {
+  background: linear-gradient(135deg, #33e0ff 0%, #33ffca 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0, 217, 255, 0.5), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.buttonSecondaryInverse {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.buttonSecondaryInverse:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 217, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 217, 255, 0.08);
+}
+
+/* ── Telemetry bar ── */
+.telemetryBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 52px;
+  letter-spacing: 0.08em;
+  border-top: 1px solid rgba(0, 217, 255, 0.1);
+  padding-top: 24px;
+  width: 100%;
+}
+
+.telemetryBar strong {
+  color: var(--color-neon-green);
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(0, 255, 178, 0.6);
+}
+
+.telemetryDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 217, 255, 0.35);
+  box-shadow: 0 0 6px rgba(0, 217, 255, 0.4);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .downloadSection {
+    padding-block: 80px;
+  }
+  .downloadSectionCta {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .downloadSectionCta .button {
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 767px) {
+  .downloadSectionContainer {
+    padding: 48px 20px;
+  }
+  .downloadSectionContent {
+    padding: 0 24px;
+  }
+  .telemetryBar {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .telemetryDot {
+    display: none;
+  }
+}

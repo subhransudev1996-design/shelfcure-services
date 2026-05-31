@@ -1,0 +1,304 @@
+.testimonialsSection {
+  position: relative;
+  width: 100%;
+  padding: 120px 5% 100px 5%;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* Moving Mesh Background */
+.gradientMesh {
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(124, 58, 237, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(0, 217, 255, 0.06) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+  animation: meshShift 20s infinite alternate ease-in-out;
+}
+
+@keyframes meshShift {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  100% {
+    transform: translate(30px, 20px) rotate(3deg);
+  }
+}
+
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 80px;
+}
+
+.sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-purple);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px rgba(124, 58, 237, 0.25);
+}
+
+.mainTitle {
+  font-family: var(--font-headings);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+/* Floating Grid Cards */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  width: 100%;
+}
+
+.testimonialCard {
+  position: relative;
+  padding: 32px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 420px;
+  overflow: hidden;
+  background: rgba(8, 17, 32, 0.3);
+  transition: 
+    transform var(--transition-medium), 
+    border-color var(--transition-medium), 
+    box-shadow var(--transition-medium);
+}
+
+.testimonialCard:hover {
+  transform: translateY(-12px) scale(1.02) !important;
+  border-color: rgba(0, 255, 178, 0.25);
+  box-shadow: var(--glow-glass), 0 0 30px rgba(0, 255, 178, 0.05);
+}
+
+/* Audio wave lines in background */
+.waveformBackground {
+  position: absolute;
+  bottom: 20px;
+  left: 28px;
+  right: 28px;
+  height: 50px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.waveBar {
+  flex-grow: 1;
+  width: 3px;
+  background: var(--color-cyan);
+  border-radius: 2px;
+  transform-origin: bottom;
+  transition: height 0.3s ease;
+}
+
+.waveBarAnimating {
+  animation: danceWave 0.6s infinite alternate ease-in-out;
+}
+
+@keyframes danceWave {
+  0% {
+    transform: scaleY(0.4);
+  }
+  100% {
+    transform: scaleY(1.6);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+
+.quoteIconBox {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quoteIcon {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.playerTrigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 217, 255, 0.04);
+  border: 1px solid rgba(0, 217, 255, 0.15);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-cyan);
+  cursor: pointer;
+  transition: 
+    background-color var(--transition-fast), 
+    border-color var(--transition-fast), 
+    box-shadow var(--transition-fast);
+}
+
+.playerTrigger:hover {
+  background: rgba(0, 217, 255, 0.12);
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 10px rgba(0, 217, 255, 0.2);
+}
+
+.audioDur {
+  color: rgba(255, 255, 255, 0.4);
+  margin-left: 2px;
+}
+
+.quoteText {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+  z-index: 2;
+  margin: 10px 0;
+}
+
+.clientProfile {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  z-index: 2;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-black);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.25);
+  flex-shrink: 0;
+}
+
+.profileText {
+  display: flex;
+  flex-direction: column;
+}
+
+.profileText h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.profileText p {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.profileText strong {
+  font-size: 0.75rem;
+  color: var(--color-cyan);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.impactMetric {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+
+.metricHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.05em;
+}
+
+.metricIcon {
+  color: var(--color-neon-green);
+}
+
+.metricContent {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.metricContent h3 {
+  font-family: var(--font-headings);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--color-neon-green);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.metricContent span {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  padding-bottom: 2px;
+}
+
+/* Responsiveness */
+@media (max-width: 1024px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .mainTitle {
+    font-size: 1.8rem;
+  }
+  .testimonialCard {
+    transform: none !important; /* Remove float Y on mobile to prevent clutter */
+    min-height: auto;
+  }
+}
