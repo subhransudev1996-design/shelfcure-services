@@ -539,6 +539,18 @@ export default function WorksPage() {
                       <Link href={`/works/${project.id}`} className={styles.cardCtaLink} style={{ color }}>
                         View Case Study <ArrowUpRight size={13} />
                       </Link>
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.cardLiveBtn}
+                          data-cursor="LINK"
+                        >
+                          <span className={styles.cardLiveDot} />
+                          Live Site
+                        </a>
+                      )}
                     </div>
 
                     {/* Corner HUD brackets */}

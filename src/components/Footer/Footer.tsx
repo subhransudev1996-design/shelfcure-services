@@ -99,11 +99,22 @@ export default function Footer() {
                 {
                   icon: (
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                     </svg>
                   ),
-                  link: '#',
-                  label: 'Twitter',
+                  link: 'https://www.instagram.com/shelfcureservice/',
+                  label: 'Instagram',
+                },
+                {
+                  icon: (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                  ),
+                  link: 'https://x.com/ShelfcureServic',
+                  label: 'X (Twitter)',
                 },
                 {
                   icon: (
@@ -113,22 +124,12 @@ export default function Footer() {
                       <circle cx="4" cy="4" r="2" />
                     </svg>
                   ),
-                  link: '#',
+                  link: 'https://www.linkedin.com/company/shelfcure-services/',
                   label: 'LinkedIn',
-                },
-                {
-                  icon: (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                      <path d="M9 18c-4.51 2-5-2-7-2" />
-                    </svg>
-                  ),
-                  link: '#',
-                  label: 'GitHub',
                 },
               ].map((soc, idx) => (
                 <div key={idx} className={styles.socialWrapper}>
-                  <a href={soc.link} className={styles.socialIcon} data-cursor="LINK" aria-label={soc.label}>
+                  <a href={soc.link} className={styles.socialIcon} data-cursor="LINK" aria-label={soc.label} target="_blank" rel="noopener noreferrer">
                     <div className={styles.hudRingOuter} />
                     <div className={styles.hudRingInner} />
                     <div className={styles.iconContainer}>{soc.icon}</div>
@@ -175,17 +176,17 @@ export default function Footer() {
             <ul className={styles.contactDetails}>
               <li>
                 <span className={styles.contactItemIcon}><MapPin size={12} /></span>
-                <span>Bengaluru, Karnataka, India</span>
+                <span>Bhubaneswar, Odisha, India</span>
               </li>
               <li>
-                <a href="mailto:ops@shelfcure.com" data-cursor="SELECT">
+                <a href="mailto:info@shelfcure.com" data-cursor="SELECT">
                   <span className={styles.contactItemIcon}><Mail size={12} /></span>
-                  <span>ops@shelfcure.com</span>
+                  <span>info@shelfcure.com</span>
                 </a>
               </li>
               <li>
                 <span className={styles.contactItemIcon}><Phone size={12} /></span>
-                <span>+91 80 4920 1832</span>
+                <span>+91 7064844320</span>
               </li>
             </ul>
 

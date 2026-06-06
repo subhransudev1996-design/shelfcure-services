@@ -204,6 +204,15 @@
   flex-shrink: 0;
 }
 
+/* Hero action row — back + live site */
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
 /* Back button */
 .backBtn {
   display: inline-flex;
@@ -220,7 +229,6 @@
   border-radius: 9999px;
   padding: 8px 18px;
   width: fit-content;
-  margin-top: 8px;
   transition: all 0.2s ease;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -229,6 +237,45 @@
 .backBtn:hover {
   border-color: var(--color-cyan);
   color: var(--color-cyan);
+}
+
+/* Visit Live Site button */
+.liveBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid;
+  border-radius: 9999px;
+  padding: 8px 18px;
+  width: fit-content;
+  transition: opacity 0.2s, transform 0.18s, box-shadow 0.2s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0,0,0,0.25);
+}
+.liveBtn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.liveBtnDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: liveDotPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes liveDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
 }
 
 /* ─── Hero fallback visual ───────────────────────────────────────────────────── */

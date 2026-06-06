@@ -4,7 +4,7 @@ import React, { useState, useCallback, use } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ChevronRight, ArrowLeft, ArrowRight, X, ZoomIn,
+  ChevronRight, ArrowLeft, ArrowRight, ArrowUpRight, X, ZoomIn,
 } from 'lucide-react';
 import Header from '@/components/Header/Header';
 import Footer from '@/components/Footer/Footer';
@@ -223,11 +223,27 @@ export default function WorkDetailPage({
               ))}
             </div>
 
-            {/* Back button */}
-            <Link href="/works" className={styles.backBtn}>
-              <ArrowLeft size={15} />
-              All Works
-            </Link>
+            {/* Action buttons */}
+            <div className={styles.heroActions}>
+              <Link href="/works" className={styles.backBtn}>
+                <ArrowLeft size={15} />
+                All Works
+              </Link>
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.liveBtn}
+                  style={{ borderColor: `${color}50`, color }}
+                  data-cursor="LINK"
+                >
+                  <span className={styles.liveBtnDot} style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
+                  Visit Live Site
+                  <ArrowUpRight size={13} />
+                </a>
+              )}
+            </div>
           </div>
         </section>
 

@@ -8,25 +8,25 @@ import styles from './TechVisuals.module.css';
 
 const SLIDES = [
   {
-    src: '/hero-img/ezgif-frame-003.jpg',
+    src: '/work-img/work1.png',
     label: 'Neural Clinical Intelligence',
     desc: 'AI triage routing engine analysing patient vitals in real time',
     accent: '#00D9FF',
   },
   {
-    src: '/hero-img/ezgif-frame-060.jpg',
+    src: '/work-img/work2.png',
     label: 'Adaptive Healthcare Interface',
     desc: 'Live ECG monitoring with predictive anomaly detection',
     accent: '#00FFB2',
   },
   {
-    src: '/hero-img/ezgif-frame-120.jpg',
+    src: '/work-img/work3.png',
     label: 'Real-time Diagnostics Core',
     desc: 'Sub-200ms inference processing across all connected facilities',
     accent: '#7C3AED',
   },
   {
-    src: '/hero-img/ezgif-frame-200.jpg',
+    src: '/work-img/work1.png',
     label: 'Clinical AI Operations',
     desc: 'Seamless integration across 200+ healthcare partner networks',
     accent: '#3B82F6',

@@ -211,19 +211,10 @@ export default function Services() {
               <p className={styles.panelDesc}>
                 Tailored iOS and Android mobile solutions. We design secure patient care applications, telemedicine apps, and pharmacy distribution logistics systems.
               </p>
-              <div className={styles.statsCardGrid}>
-                <div className={`glass-panel ${styles.miniStat}`} style={{ padding: '16px', textAlign: 'center' }}>
-                  <span style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.4)', fontFamily: 'var(--font-mono)' }}>PATIENT ADOPTION</span>
-                  <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--color-neon-green)', marginTop: '4px' }}>+85%</h3>
-                </div>
-                <div className={`glass-panel ${styles.miniStat}`} style={{ padding: '16px', textAlign: 'center' }}>
-                  <span style={{ fontSize: '0.62rem', color: 'rgba(255, 255, 255, 0.4)', fontFamily: 'var(--font-mono)' }}>APP STORE RATINGS</span>
-                  <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--color-neon-green)', marginTop: '4px' }}>4.9★</h3>
-                </div>
-              </div>
             </div>
 
             <div className={styles.panelRight}>
+              <div className={styles.phone2Wrapper}>
               {/* Smartphone Mockup */}
               <div className={styles.smartphoneFrame} data-cursor="SWIPE">
                 <div className={styles.phoneCamera} />
@@ -261,6 +252,37 @@ export default function Services() {
                     </div>
                   </div>
 
+                  {/* Activity rings animation */}
+                  <div className={styles.phoneRingsCard}>
+                    <svg viewBox="0 0 88 88" className={styles.ringsSvg}>
+                      {/* Track rings */}
+                      <circle cx="44" cy="44" r="37" fill="none" stroke="rgba(0,217,255,0.08)"    strokeWidth="5.5" />
+                      <circle cx="44" cy="44" r="27" fill="none" stroke="rgba(0,255,178,0.08)"    strokeWidth="5.5" />
+                      <circle cx="44" cy="44" r="17" fill="none" stroke="rgba(124,58,237,0.08)"   strokeWidth="5.5" />
+                      {/* Animated progress arcs */}
+                      <circle cx="44" cy="44" r="37" fill="none" stroke="var(--color-cyan)"       strokeWidth="5.5" strokeLinecap="round" transform="rotate(-90 44 44)" className={styles.ringArc1} />
+                      <circle cx="44" cy="44" r="27" fill="none" stroke="var(--color-neon-green)" strokeWidth="5.5" strokeLinecap="round" transform="rotate(-90 44 44)" className={styles.ringArc2} />
+                      <circle cx="44" cy="44" r="17" fill="none" stroke="var(--color-purple)"     strokeWidth="5.5" strokeLinecap="round" transform="rotate(-90 44 44)" className={styles.ringArc3} />
+                    </svg>
+                    <div className={styles.ringsLegend}>
+                      <div className={styles.ringsLegendRow}>
+                        <span className={styles.ringsDot} style={{ background: 'var(--color-cyan)' }} />
+                        <span>MOVE</span>
+                        <strong style={{ color: 'var(--color-cyan)' }}>76%</strong>
+                      </div>
+                      <div className={styles.ringsLegendRow}>
+                        <span className={styles.ringsDot} style={{ background: 'var(--color-neon-green)' }} />
+                        <span>EXERCISE</span>
+                        <strong style={{ color: 'var(--color-neon-green)' }}>80%</strong>
+                      </div>
+                      <div className={styles.ringsLegendRow}>
+                        <span className={styles.ringsDot} style={{ background: 'var(--color-purple)' }} />
+                        <span>STAND</span>
+                        <strong style={{ color: 'var(--color-purple)' }}>80%</strong>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Telemetry data log */}
                   <div className={styles.telemetryMiniCard}>
                     <span>PATIENT VITALS</span>
@@ -279,6 +301,19 @@ export default function Services() {
                   Sync Patient Data
                 </div>
               </div>
+
+              {/* Stat cards — sit beside phone on mobile, below on desktop */}
+              <div className={styles.statsCardGrid}>
+                <div className={`glass-panel ${styles.miniStat}`}>
+                  <span className={styles.miniStatLabel}>PATIENT ADOPTION</span>
+                  <p className={styles.miniStatValue}>+85%</p>
+                </div>
+                <div className={`glass-panel ${styles.miniStat}`}>
+                  <span className={styles.miniStatLabel}>APP STORE RATINGS</span>
+                  <p className={styles.miniStatValue}>4.9★</p>
+                </div>
+              </div>
+              </div>{/* /phone2Wrapper */}
             </div>
           </motion.div>
 

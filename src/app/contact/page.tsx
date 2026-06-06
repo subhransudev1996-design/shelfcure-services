@@ -27,15 +27,15 @@ const CONTACT_CHANNELS = [
   {
     icon: Mail,
     label: 'Email Us',
-    value: 'shelfcure.app@gmail.com',
+    value: 'info@shelfcure.com',
     sub: 'We reply within 24 hours',
     accent: 'cyan',
-    href: 'mailto:shelfcure.app@gmail.com',
+    href: 'mailto:info@shelfcure.com',
   },
   {
     icon: MapPin,
     label: 'Headquarters',
-    value: 'Bangalore, India',
+    value: 'Bhubaneswar, India',
     sub: 'Serving clients across India',
     accent: 'green',
     href: null,
@@ -396,7 +396,7 @@ export default function ContactPage() {
                     <Building2 size={18} className={styles.sidebarInfoIcon} />
                     <div>
                       <div className={styles.sidebarInfoLabel}>Headquarters</div>
-                      <div className={styles.sidebarInfoVal}>Bangalore, Karnataka</div>
+                      <div className={styles.sidebarInfoVal}>Bhubaneswar, Odisha</div>
                       <div className={styles.sidebarInfoSub}>India · Founded 2023</div>
                     </div>
                   </div>
@@ -404,8 +404,8 @@ export default function ContactPage() {
                     <Phone size={18} className={styles.sidebarInfoIcon} />
                     <div>
                       <div className={styles.sidebarInfoLabel}>Email</div>
-                      <a href="mailto:shelfcure.app@gmail.com" className={styles.sidebarInfoVal}>
-                        shelfcure.app@gmail.com
+                      <a href="mailto:info@shelfcure.com" className={styles.sidebarInfoVal}>
+                        info@shelfcure.com
                       </a>
                       <div className={styles.sidebarInfoSub}>Response within 24 hours</div>
                     </div>

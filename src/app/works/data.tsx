@@ -29,6 +29,7 @@ export interface Project {
   heroImage?: string;
   screenshots?: Screenshot[];
   videoUrl?: string;
+  liveUrl?: string;
 }
 
 export const ACCENT_HEX: Record<Accent, string> = {
@@ -74,11 +75,18 @@ export const PROJECTS: Project[] = [
     client: 'Regional Healthcare Network',
     year: '2024',
     duration: '8 months',
+    coverImage: '/work-img/work1.png',
+    heroImage: '/work-img/work1.png',
+    liveUrl: 'https://limegreen-skunk-133148.hostingersite.com/',
     challenge:
       'The network operated 12 hospitals running 4 different legacy EMR systems with no data interoperability. Clinical staff were switching between 3–5 apps per shift, leading to delayed diagnoses, medication errors, and critical data gaps during patient handoffs.',
     solution:
       'We built a unified portal acting as a single pane of glass across all facilities. Real-time WebSocket sync ensures bed availability, lab results, and staff schedules update instantly. HIPAA-compliant data isolation guarantees facility data never crosses boundaries.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work1.png', caption: 'Main dashboard — patient overview across all 12 facilities', type: 'fullpage' },
+      { src: '/work-img/work2.png', caption: 'Lab results panel — real-time WebSocket data stream', type: 'panel' },
+      { src: '/work-img/work3.png', caption: 'Bed allocation & staff scheduling module', type: 'panel' },
+    ],
   },
   {
     id: 'pharmatrack',
@@ -99,11 +107,18 @@ export const PROJECTS: Project[] = [
     client: 'Multi-Chain Pharmacy Group',
     year: '2023',
     duration: '5 months',
+    coverImage: '/work-img/work2.png',
+    heroImage: '/work-img/work2.png',
+    liveUrl: 'https://moccasin-goldfinch-966643.hostingersite.com/',
     challenge:
       'The chain faced chronic stockouts and dispensing errors across 38 locations due to disconnected spreadsheet-based inventory tracking and no real-time alert system.',
     solution:
       'Offline-first React Native app with SQLite sync allows dispensing to continue during network outages. Smart reorder algorithms trigger alerts 72 hours before projected stockouts. AES-256 encryption protects all patient medication records end-to-end.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work2.png', caption: 'Home screen — live inventory status across all 38 pharmacies', type: 'mobile' },
+      { src: '/work-img/work3.png', caption: 'Dispensing event log — encrypted audit trail', type: 'mobile' },
+      { src: '/work-img/work1.png', caption: 'Reorder alert system — 72-hour predictive triggers', type: 'panel' },
+    ],
   },
   {
     id: 'labbridge',
@@ -124,11 +139,17 @@ export const PROJECTS: Project[] = [
     client: 'Diagnostic Laboratory Network',
     year: '2023',
     duration: '4 months',
+    coverImage: '/work-img/work3.png',
+    heroImage: '/work-img/work3.png',
+    liveUrl: 'http://aqua-wasp-544803.hostingersite.com/',
     challenge:
       '24 laboratories ran 8 different analyzer models over legacy RS-232/COM ports with no standardised output, making LIMS integration impossible and requiring manual transcription of every result.',
     solution:
       'Electron-based Windows client unifies all 8 device protocols through a configurable bridge layer, automatically translating raw serial output to HL7 v2.5 messages for direct LIMS ingestion. Zero packet loss achieved via redundant buffer checksums.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work3.png', caption: 'Device manager — 8 analyzer protocols connected simultaneously', type: 'fullpage' },
+      { src: '/work-img/work1.png', caption: 'Live data stream — HL7 v2.5 packet flow to LIMS', type: 'automation' },
+    ],
   },
   {
     id: 'diagnosticai',
@@ -149,11 +170,17 @@ export const PROJECTS: Project[] = [
     client: 'Emergency Medicine Consortium',
     year: '2024',
     duration: '10 months',
+    coverImage: '/work-img/work1.png',
+    heroImage: '/work-img/work1.png',
     challenge:
       'Emergency departments were manually triaging 3,000+ daily cases using paper-based severity scores, leading to 22% misclassification of high-acuity patients and average waits exceeding 4 hours for critical cases.',
     solution:
       'TensorFlow neural network processes 47 patient vitals and symptom vectors simultaneously, routing priority in under 200ms. Continuous learning pipeline retrains weekly on clinician-validated outcomes, pushing accuracy from 87% at launch to 94.7%.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work1.png', caption: 'Neural triage dashboard — real-time priority routing interface', type: 'fullpage' },
+      { src: '/work-img/work2.png', caption: 'Model confidence scoring — 47 vitals processed in parallel', type: 'panel' },
+      { src: '/work-img/work3.png', caption: 'Continuous learning pipeline — weekly retraining interface', type: 'automation' },
+    ],
   },
   {
     id: 'carechain',
@@ -174,11 +201,16 @@ export const PROJECTS: Project[] = [
     client: 'Multi-Hospital Group',
     year: '2024',
     duration: '12 months',
+    coverImage: '/work-img/work2.png',
+    heroImage: '/work-img/work2.png',
     challenge:
       'Three hospital chains managed procurement, HR, finance, and clinical operations in entirely separate systems — 6 separate logins, no consolidated reporting, and compliance audits taking weeks rather than hours.',
     solution:
       'Custom Next.js ERP with HIPAA-compliant data isolation per hospital chain. Department-specific role permissions, consolidated audit trails, and real-time cross-department reporting reduced compliance audit cycles from weeks to hours.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work2.png', caption: 'ERP command centre — cross-department operations view', type: 'fullpage' },
+      { src: '/work-img/work3.png', caption: 'Procurement & HR module — unified workflow interface', type: 'panel' },
+    ],
   },
   {
     id: 'patientflow',
@@ -199,11 +231,16 @@ export const PROJECTS: Project[] = [
     client: 'Outpatient Care Network',
     year: '2023',
     duration: '4 months',
+    coverImage: '/work-img/work3.png',
+    heroImage: '/work-img/work3.png',
     challenge:
       'Six outpatient centres faced daily chaos from walk-in surges — paper queues, no appointment prediction, and staff unable to anticipate demand spikes until patients were already waiting 90+ minutes.',
     solution:
       'Predictive queue engine combining historical patterns and real-time check-ins forecasts wait times within ±4 minutes. Digital ticketing reduced front desk load by 60% while live dashboards enabled proactive resource reallocation.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work3.png', caption: 'Queue dashboard — live wait-time predictions across 6 centres', type: 'mobile' },
+      { src: '/work-img/work1.png', caption: 'Patient ticketing flow — digital check-in interface', type: 'mobile' },
+    ],
   },
   {
     id: 'securevault',
@@ -224,11 +261,17 @@ export const PROJECTS: Project[] = [
     client: 'Multi-Facility Hospital Group',
     year: '2024',
     duration: '6 months',
+    coverImage: '/work-img/work1.png',
+    heroImage: '/work-img/work1.png',
     challenge:
       '1M+ patient records stored across 5 facilities using file-share drives with no field-level encryption, inconsistent access controls, and no tamper-proof audit trail — creating critical HIPAA exposure.',
     solution:
       'Zero-trust vault with AES-256 field-level encryption on every record, granular role-based access by facility and department, and an immutable audit log for every read, write, and share event. Independent pen testing confirmed zero exploitable vulnerabilities at launch.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work1.png', caption: 'Vault explorer — encrypted record browsing with role-filtered view', type: 'fullpage' },
+      { src: '/work-img/work2.png', caption: 'Audit trail — immutable read/write event log', type: 'panel' },
+      { src: '/work-img/work3.png', caption: 'Access control matrix — facility-level permission management', type: 'panel' },
+    ],
   },
   {
     id: 'neurocue',
@@ -249,11 +292,16 @@ export const PROJECTS: Project[] = [
     client: 'Clinical Laboratory Services',
     year: '2025',
     duration: '7 months',
+    coverImage: '/work-img/work2.png',
+    heroImage: '/work-img/work2.png',
     challenge:
       'Lab technicians manually reviewed all incoming results for critical anomalies — a process that delayed identification of life-threatening values by 30–90 minutes during high-volume periods.',
     solution:
       'LLM-augmented detection scans each result against the patient\'s longitudinal history and population-level reference ranges, surfacing critical flags in 180ms with 91.2% accuracy. Integration with the existing LIMS required zero workflow changes from clinical staff.',
-    screenshots: [],
+    screenshots: [
+      { src: '/work-img/work2.png', caption: 'Anomaly detection feed — critical flags surfaced in real time', type: 'fullpage' },
+      { src: '/work-img/work3.png', caption: 'Patient history comparison — longitudinal reference analysis', type: 'panel' },
+    ],
   },
 ];
 

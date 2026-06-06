@@ -25,12 +25,6 @@ export default function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Image-sequence scroll refs
-  const seqCanvasRef = useRef<HTMLCanvasElement>(null);
-  const seqImagesRef = useRef<HTMLImageElement[]>([]);
-  const seqRafRef = useRef<number | null>(null);
-  const seqCurrentFrameRef = useRef<number>(-1);
-
   // Set inline (Turbopack strips backdrop-filter from CSS modules)
   const glassBlur = { backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' };
 
@@ -465,83 +459,6 @@ export default function Hero() {
     };
   }, []);
 
-  // ── Preload all 240 image-sequence frames ──────────────────────────────────
-  useEffect(() => {
-    const imgs: HTMLImageElement[] = [];
-    for (let i = 1; i <= 240; i++) {
-      const img = new window.Image();
-      img.src = `/hero-img/ezgif-frame-${String(i).padStart(3, '0')}.jpg`;
-      imgs.push(img);
-    }
-    seqImagesRef.current = imgs;
-  }, []);
-
-  // ── Scroll-driven frame renderer ────────────────────────────────────────────
-  useEffect(() => {
-    const canvas = seqCanvasRef.current;
-    const section = containerRef.current;
-    if (!canvas || !section) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const drawFrame = (index: number) => {
-      const idx = Math.max(0, Math.min(239, index));
-      const img = seqImagesRef.current[idx];
-      if (!img || !img.complete || img.naturalWidth === 0) return;
-      const cw = canvas.width;
-      const ch = canvas.height;
-      ctx.clearRect(0, 0, cw, ch);
-      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-      const w = img.naturalWidth * scale;
-      const h = img.naturalHeight * scale;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-    };
-
-    const handleSeqResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      if (seqCurrentFrameRef.current >= 0) drawFrame(seqCurrentFrameRef.current);
-    };
-
-    const handleSeqScroll = () => {
-      if (seqRafRef.current !== null) cancelAnimationFrame(seqRafRef.current);
-      seqRafRef.current = requestAnimationFrame(() => {
-        const rect = section.getBoundingClientRect();
-        const scrollable = rect.height - window.innerHeight;
-        if (scrollable <= 0) return;
-        const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-        const frameIdx = Math.min(239, Math.floor(progress * 240));
-        if (frameIdx !== seqCurrentFrameRef.current) {
-          seqCurrentFrameRef.current = frameIdx;
-          drawFrame(frameIdx);
-        }
-      });
-    };
-
-    window.addEventListener('resize', handleSeqResize);
-    window.addEventListener('scroll', handleSeqScroll, { passive: true });
-    handleSeqResize();
-
-    // Draw first frame as soon as it loads
-    const first = seqImagesRef.current[0];
-    if (first) {
-      if (first.complete && first.naturalWidth > 0) {
-        seqCurrentFrameRef.current = 0;
-        drawFrame(0);
-      } else {
-        first.addEventListener('load', () => {
-          seqCurrentFrameRef.current = 0;
-          drawFrame(0);
-        }, { once: true });
-      }
-    }
-
-    return () => {
-      window.removeEventListener('resize', handleSeqResize);
-      window.removeEventListener('scroll', handleSeqScroll);
-      if (seqRafRef.current !== null) cancelAnimationFrame(seqRafRef.current);
-    };
-  }, []);
 
   const handleScrollClick = () => {
     const nextSection = document.getElementById('trust-section');
@@ -553,10 +470,6 @@ export default function Hero() {
   return (
     <section ref={containerRef} className={styles.heroSection}>
       <div className={styles.stickyWrapper}>
-      {/* Image-sequence scroll canvas */}
-      <canvas ref={seqCanvasRef} className={styles.seqCanvas} />
-      {/* Dark tint overlay so text stays readable over frames */}
-      <div className={styles.seqOverlay} />
       {/* Background Bio-Nucleus Canvas */}
       <div className={styles.canvasWrapper}>
         <canvas ref={canvasRef} className={styles.nodeCanvas} />

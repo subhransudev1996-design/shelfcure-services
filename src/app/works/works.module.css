@@ -662,6 +662,10 @@
   margin-top: auto;
   padding: 16px 20px;
   border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 .cardCtaLink {
   display: inline-flex;
@@ -676,6 +680,41 @@
   transition: gap 0.2s ease;
 }
 .cardCtaLink:hover { gap: 8px; }
+
+.cardLiveBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 4px 10px;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  margin-left: auto;
+}
+.cardLiveBtn:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.04);
+}
+.cardLiveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00FFB2;
+  box-shadow: 0 0 5px #00FFB2;
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
 
 /* ─── Card visual types ───────────────────────────────────────────────────────── */
 

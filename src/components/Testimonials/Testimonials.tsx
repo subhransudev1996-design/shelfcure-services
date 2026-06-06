@@ -1,166 +1,158 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Play, Pause, Quote, TrendingUp } from 'lucide-react';
+import { Star, ArrowRight, Play } from 'lucide-react';
+import Link from 'next/link';
 import styles from './Testimonials.module.css';
 
-interface Testimonial {
-  id: number;
-  name: string;
-  role: string;
-  company: string;
-  quote: string;
-  metric: string;
-  metricLabel: string;
-  audioDuration: string;
-  avatarColor: string;
-}
+const FEED = [
+  { day: 'MON', date: '2 JUN',  name: 'Apollo Pharmacies',  type: 'Project kickoff call',     time: '9:30 – 10:30 AM',  dur: '1hr',  color: '#00D9FF', initials: 'AP' },
+  { day: 'TUE', date: '3 JUN',  name: 'MetroCare Network',  type: 'System deployment review', time: '10:00 – 11:00 AM', dur: '1hr',  color: '#00FFB2', initials: 'MC' },
+  { day: 'TUE', date: '3 JUN',  name: 'MedKart Logistics',  type: 'API integration sync',     time: '2:00 – 2:30 PM',   dur: '30m', color: '#7C3AED', initials: 'ML' },
+  { day: 'THU', date: '5 JUN',  name: 'HealthFirst Clinic', type: 'ERP onboarding session',   time: '11:00 AM – 12:00', dur: '1hr',  color: '#00D9FF', initials: 'HF' },
+  { day: 'FRI', date: '6 JUN',  name: 'CityMed Hospital',   type: 'Mobile app handoff',       time: '3:00 – 4:00 PM',   dur: '1hr',  color: '#00FFB2', initials: 'CM' },
+  { day: 'FRI', date: '6 JUN',  name: 'NovaCare Systems',   type: 'Desktop software demo',    time: '4:30 – 5:00 PM',   dur: '30m', color: '#7C3AED', initials: 'NC' },
+];
+
+const CYCLE = 22; // seconds per full loop
+
+const PARTNERS = [
+  { initials: 'AP', color: '#00D9FF' },
+  { initials: 'MC', color: '#00FFB2' },
+  { initials: 'ML', color: '#7C3AED' },
+  { initials: 'HF', color: '#F59E0B' },
+];
 
 export default function Testimonials() {
   const [mounted, setMounted] = useState(false);
-  const [activeAudio, setActiveAudio] = useState<number | null>(null);
 
   useEffect(() => {
     const handle = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(handle);
   }, []);
 
-
-  const testimonials: Testimonial[] = [
-    {
-      id: 1,
-      name: 'Dr. Ramesh K. Mehta',
-      role: 'Director of Digital Operations',
-      company: 'Apollo Pharmacies Group',
-      quote: "ShelfCure is the engineering partner we've been seeking. The custom portals and database sync loops they built reduced our administrative overhead by 82%.",
-      metric: '+82%',
-      metricLabel: 'Admin Overhead Reduc.',
-      audioDuration: '0:42',
-      avatarColor: 'var(--color-cyan)',
-    },
-    {
-      id: 2,
-      name: 'Sunita Deshmukh',
-      role: 'Chief Operating Officer',
-      company: 'MetroCare Hospital Network',
-      quote: "Their custom clinical mobile apps and secure desktop integrations streamlined patient data sharing across our centers, reducing triage delays by 40%.",
-      metric: '-40%',
-      metricLabel: 'Triage Latency Reduc.',
-      audioDuration: '1:15',
-      avatarColor: 'var(--color-neon-green)',
-    },
-    {
-      id: 3,
-      name: 'Alok R. Singhal',
-      role: 'Head of Technology',
-      company: 'MedKart Logistics India',
-      quote: "ShelfCure designed secure APIs and a custom AI routing core that coordinates scheduling for 15,000+ daily clinical records. System uptime is a perfect 100%.",
-      metric: '15,000+',
-      metricLabel: 'Daily Record Syncs',
-      audioDuration: '0:58',
-      avatarColor: 'var(--color-purple)',
-    },
-  ];
-
-  const handleAudioToggle = (id: number) => {
-    setActiveAudio((prev) => (prev === id ? null : id));
-  };
-
   return (
-    <section className={styles.testimonialsSection}>
-      {/* Moving Ambient Gradient Mesh */}
-      <div className={styles.gradientMesh} />
+    <section className={styles.section}>
+      {/* distinct section bg */}
+      <div className={styles.sectionBg} />
 
       <div className={styles.wrapper}>
-        <div className={styles.header}>
-          <div className={styles.sub}>ENTERPRISE VALIDATION</div>
-          <h2 className={styles.mainTitle}>Vouched by Leading Operations</h2>
-        </div>
 
-        {/* 3D Floating Testimonial Cards */}
-        <div className={styles.cardsGrid}>
-          {testimonials.map((t, idx) => {
-            const isPlaying = activeAudio === t.id;
-            return (
-              <motion.div
-                key={t.id}
-                initial={{ opacity: 0, y: 50, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{
-                  type: 'spring',
-                  damping: 20,
-                  stiffness: 90,
-                  delay: idx * 0.15,
-                }}
-                className={`glass-panel ${styles.testimonialCard}`}
-                style={{
-                  // Subtle alternate y-offset float to create height depth
-                  transform: `translateY(${idx % 2 === 0 ? '-10px' : '10px'})`,
-                }}
-                data-cursor={isPlaying ? 'PAUSE' : 'PLAY'}
-              >
-                {/* Visual Audio Waveform on Card Background */}
-                <div className={styles.waveformBackground}>
-                  {mounted && Array.from({ length: 24 }).map((_, barIdx) => {
-                    const height = (15 + Math.sin(barIdx * 0.4) * 10).toFixed(2);
-                    const delay = (barIdx * 0.08).toFixed(2);
-                    return (
-                      <div
-                        key={barIdx}
-                        className={`${styles.waveBar} ${isPlaying ? styles.waveBarAnimating : ''}`}
-                        style={{
-                          height: `${height}px`,
-                          animationDelay: `${delay}s`,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
+        {/* ── LEFT ──────────────────────────────────────────────── */}
+        <motion.div
+          className={styles.left}
+          initial={{ opacity: 0, x: -36 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.65, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
+          <div className={styles.badge}>
+            <span className={styles.badgeDot} />
+            TAKING NEW PROJECTS
+          </div>
 
-                <div className={styles.cardHeader}>
-                  <div className={styles.quoteIconBox}>
-                    <Quote size={20} className={styles.quoteIcon} />
-                  </div>
+          <h2 className={styles.headline}>
+            Trusted by clinics,{' '}
+            <span className={styles.accent}>hospitals</span>
+            {' '}&amp; health networks
+          </h2>
+
+          <p className={styles.sub}>
+            From EMR portals to patient-facing mobile apps, we ship
+            clinical-grade software that scales across India's
+            healthcare infrastructure.
+          </p>
+
+          <div className={styles.ctaRow}>
+            <Link href="/contact" className={styles.ctaPrimary} data-cursor="CONNECT">
+              Start a Project <ArrowRight size={14} />
+            </Link>
+            <Link href="/works" className={styles.ctaGhost} data-cursor="SELECT">
+              <Play size={11} fill="currentColor" /> View Our Work
+            </Link>
+          </div>
+
+          <div className={styles.proof}>
+            <div className={styles.proofBlock}>
+              <div className={styles.avatarStack}>
+                {PARTNERS.map((p, i) => (
                   <div
-                    className={styles.playerTrigger}
-                    onClick={() => handleAudioToggle(t.id)}
+                    key={i}
+                    className={styles.avatar}
+                    style={{ background: p.color, zIndex: PARTNERS.length - i }}
                   >
-                    {isPlaying ? <Pause size={14} /> : <Play size={14} style={{ marginLeft: '1px' }} />}
-                    <span>{isPlaying ? 'PLAYING STATEMENT' : 'LISTEN LOG'}</span>
-                    <span className={styles.audioDur}>{t.audioDuration}</span>
+                    {p.initials}
                   </div>
+                ))}
+              </div>
+              <div className={styles.proofMeta}>
+                <span className={styles.proofLabel}>TRUSTED PARTNERS</span>
+                <span className={styles.proofSub}>Healthcare enterprises</span>
+              </div>
+            </div>
+
+            <div className={styles.proofDivider} />
+
+            <div className={styles.proofBlock}>
+              <div className={styles.stars}>
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={15} fill="#F59E0B" stroke="none" />
+                ))}
+              </div>
+              <div className={styles.proofMeta}>
+                <span className={styles.proofLabel}>RATED EXCELLENT: 5/5</span>
+                <span className={styles.proofSub}>Client satisfaction score</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ── RIGHT — free-floating card loop ───────────────────── */}
+        <div className={styles.feedWrap}>
+          {/* fade masks — no box, just soft edges */}
+          <div className={styles.fadeTop} />
+          <div className={styles.fadeBottom} />
+
+          {mounted && FEED.map((item, i) => (
+            <div
+              key={i}
+              className={styles.card}
+              style={{
+                animationDelay: `-${(i / FEED.length) * CYCLE}s`,
+                animationDuration: `${CYCLE}s`,
+              }}
+            >
+              {/* day pill */}
+              <span className={styles.dayPill}>{item.day} · {item.date}</span>
+
+              <div className={styles.cardInner}>
+                <div
+                  className={styles.cardAvatar}
+                  style={{ background: item.color }}
+                >
+                  {item.initials}
                 </div>
 
-                <p className={styles.quoteText}>&ldquo;{t.quote}&rdquo;</p>
-
-                <div className={styles.clientProfile}>
-                  <div className={styles.avatar} style={{ backgroundColor: t.avatarColor }}>
-                    {t.name.split(' ').pop()?.[0]}
+                <div className={styles.cardBody}>
+                  <div className={styles.cardTitle}>
+                    {item.type}:{' '}
+                    <strong style={{ color: '#fff' }}>{item.name}</strong>
                   </div>
-                  <div className={styles.profileText}>
-                    <h4>{t.name}</h4>
-                    <p>{t.role}</p>
-                    <strong>{t.company}</strong>
-                  </div>
+                  <div className={styles.cardTime}>{item.time}</div>
                 </div>
 
-                {/* Live Count Up Statistics display */}
-                <div className={styles.impactMetric}>
-                  <div className={styles.metricHeader}>
-                    <TrendingUp size={12} className={styles.metricIcon} />
-                    <span>SYSTEM IMPACT</span>
-                  </div>
-                  <div className={styles.metricContent}>
-                    <h3>{t.metric}</h3>
-                    <span>{t.metricLabel}</span>
-                  </div>
+                <div
+                  className={styles.cardDur}
+                  style={{ color: item.color, borderColor: `${item.color}40` }}
+                >
+                  {item.dur}
                 </div>
-              </motion.div>
-            );
-          })}
+              </div>
+            </div>
+          ))}
         </div>
+
       </div>
     </section>
   );

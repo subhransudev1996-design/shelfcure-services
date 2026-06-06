@@ -475,7 +475,7 @@
   margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   z-index: 5;
 }
 
@@ -589,6 +589,76 @@
 .miniEcg {
   width: 100%;
   height: 100%;
+}
+
+/* ── Activity Rings SVG card ──────────────────────────── */
+.phoneRingsCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.ringsSvg {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(0, 217, 255, 0.25));
+}
+
+/* ring circumferences: r37 = 232.48, r27 = 169.65, r17 = 106.81 */
+/* 76% fill → offset 55.8; 80% fill → 33.9 / 21.4               */
+.ringArc1 {
+  stroke-dasharray: 232.48;
+  stroke-dashoffset: 232.48;
+  animation: drawArc1 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+}
+.ringArc2 {
+  stroke-dasharray: 169.65;
+  stroke-dashoffset: 169.65;
+  animation: drawArc2 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
+}
+.ringArc3 {
+  stroke-dasharray: 106.81;
+  stroke-dashoffset: 106.81;
+  animation: drawArc3 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.7s forwards;
+}
+
+@keyframes drawArc1 { to { stroke-dashoffset: 56; } }
+@keyframes drawArc2 { to { stroke-dashoffset: 34; } }
+@keyframes drawArc3 { to { stroke-dashoffset: 21; } }
+
+.ringsLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.ringsLegendRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  color: rgba(255, 255, 255, 0.38);
+  letter-spacing: 0.04em;
+}
+
+.ringsLegendRow strong {
+  margin-left: auto;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.ringsDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .miniEcg path {
@@ -785,59 +855,332 @@
   animation: floatElement 4s infinite alternate-reverse ease-in-out;
 }
 
-/* Responsiveness */
+/* ── Stats card grid (card 2) ───────────────────────────────────────────── */
+.statsCardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.miniStat {
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.miniStatLabel {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.miniStatValue {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--color-neon-green);
+  line-height: 1;
+  margin: 0;
+}
+
+/* ── Phone + stats wrapper (card 2 right panel) ─────────────────────────── */
+.phone2Wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+/* ── Responsiveness ─────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .servicesGrid {
     grid-template-columns: 1fr;
     gap: 40px;
     padding: 60px 5%;
   }
-
   .leftColumn {
     position: relative;
     top: 0;
     gap: 20px;
   }
-
   .navMenu {
-    display: none; /* Hide the vertical sticky navigation on mobile for clean vertical cards flow */
+    display: none;
   }
-
   .rightColumn {
     gap: 40px;
   }
-
   .serviceCard {
     grid-template-columns: 1fr;
-    padding: 24px;
+    padding: 28px;
     gap: 24px;
   }
-
-  .threeDScene, .dnaWaveContainer {
+  .sectionTitle {
+    font-size: 1.8rem;
+  }
+  .panelTitle {
+    font-size: 1.9rem;
+  }
+  .glassDashboard,
+  .dnaWaveCard {
+    height: 300px;
+    max-width: 100%;
+  }
+  .threeDScene {
     height: 140px;
+  }
+  .dnaWaveContainer {
+    height: 160px;
+  }
+  .smartphoneFrame {
+    width: 230px;
+    height: 380px;
+  }
+  .aiSphereContainer {
+    width: 220px;
+    height: 220px;
+  }
+  .sphereRingOuter {
+    width: 195px;
+    height: 195px;
+  }
+  .sphereRingInner {
+    width: 138px;
+    height: 138px;
+    top: 27px;
+    left: 27px;
   }
 }
 
 @media (max-width: 768px) {
   .servicesGrid {
-    padding: 60px 24px;
-    gap: 32px;
+    padding: 48px 20px;
+    gap: 28px;
   }
   .serviceCard {
-    padding: 20px;
+    padding: 22px;
+    gap: 20px;
   }
-  .threeDScene, .dnaWaveContainer {
+  .sectionTitle {
+    font-size: 1.55rem;
+  }
+  .panelTitle {
+    font-size: 1.65rem;
+  }
+  .panelDesc {
+    font-size: 0.95rem;
+  }
+  .glassDashboard,
+  .dnaWaveCard {
+    height: 265px;
+  }
+  .threeDScene {
     height: 120px;
+  }
+  .dnaWaveContainer {
+    height: 158px;
+  }
+  .smartphoneFrame {
+    width: 200px;
+    height: 336px;
+    border-radius: 28px;
+  }
+  .aiSphereContainer {
+    width: 190px;
+    height: 190px;
+  }
+  .sphereRingOuter {
+    width: 168px;
+    height: 168px;
+  }
+  .sphereRingInner {
+    width: 118px;
+    height: 118px;
+    top: 24px;
+    left: 24px;
+  }
+  .featureItem h4 {
+    font-size: 0.88rem;
+  }
+  .featureItem p {
+    font-size: 0.75rem;
+  }
+  .statsCardGrid {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Phone + stats side by side — fills the dead space to the right of the phone */
+  .phone2Wrapper {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .phone2Wrapper .statsCardGrid {
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: 1fr; /* single column beside phone */
+    align-content: flex-start;
+  }
+  .miniStatValue {
+    font-size: 1.5rem;
   }
 }
 
 @media (max-width: 480px) {
   .servicesGrid {
-    padding: 48px 20px;
-    gap: 28px;
+    padding: 36px 16px;
+    gap: 22px;
   }
   .serviceCard {
-    padding: 16px;
+    padding: 18px 16px;
     border-radius: 16px;
+    gap: 18px;
+  }
+  .sectionTitle {
+    font-size: 1.3rem;
+  }
+  .panelTitle {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  .panelDesc {
+    font-size: 0.88rem;
+  }
+  .featureList {
+    gap: 8px;
+  }
+  .featureItem {
+    padding: 6px 8px;
+    gap: 10px;
+  }
+  .featureItem h4 {
+    font-size: 0.82rem;
+  }
+  .featureItem p {
+    font-size: 0.7rem;
+  }
+  .bulletList {
+    font-size: 0.85rem;
+    gap: 8px;
+  }
+  .glassDashboard,
+  .dnaWaveCard {
+    height: 230px;
+    padding: 16px;
+  }
+  .threeDScene {
+    height: 105px;
+  }
+  .dnaWaveContainer {
+    height: 158px;
+  }
+  .dashboardStats span {
+    font-size: 0.55rem;
+  }
+  .dashboardStats strong {
+    font-size: 0.9rem;
+  }
+  .smartphoneFrame {
+    width: 175px;
+    height: 295px;
+    border-radius: 24px;
+    padding: 12px;
+  }
+  .phoneCallCard {
+    padding: 8px;
+  }
+  .phoneWaveform {
+    height: 28px;
+  }
+  .rateRow h3 {
+    font-size: 0.95rem;
+  }
+  .phonePulseButton {
+    font-size: 0.58rem;
+    padding: 6px;
+  }
+  .aiSphereContainer {
+    width: 170px;
+    height: 170px;
+  }
+  .sphereRingOuter {
+    width: 148px;
+    height: 148px;
+  }
+  .sphereRingInner {
+    width: 104px;
+    height: 104px;
+    top: 22px;
+    left: 22px;
+  }
+  .aiCore {
+    width: 65px;
+    height: 65px;
+  }
+  .telemetryTag {
+    display: none;
+  }
+  .statsCardGrid {
+    gap: 8px;
+  }
+  .dnaStats {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.6rem;
+  }
+  .dnaHeader {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .servicesGrid {
+    padding: 28px 12px;
+  }
+  .serviceCard {
+    padding: 14px 12px;
+  }
+  .sectionTitle {
+    font-size: 1.15rem;
+  }
+  .panelTitle {
+    font-size: 1.15rem;
+  }
+  .glassDashboard,
+  .dnaWaveCard {
+    height: 210px;
+  }
+  .threeDScene {
+    height: 92px;
+  }
+  .smartphoneFrame {
+    width: 155px;
+    height: 264px;
+    border-radius: 20px;
+  }
+  .aiSphereContainer {
+    width: 150px;
+    height: 150px;
+  }
+  .sphereRingOuter {
+    width: 130px;
+    height: 130px;
+  }
+  .sphereRingInner {
+    width: 90px;
+    height: 90px;
+    top: 20px;
+    left: 20px;
+  }
+  .aiCore {
+    width: 55px;
+    height: 55px;
   }
 }

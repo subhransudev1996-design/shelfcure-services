@@ -6,7 +6,6 @@
   overflow: hidden;
 }
 
-/* Ambient spotlight for depth (cyan over the map, purple under the copy) */
 .futureSection::before {
   content: '';
   position: absolute;
@@ -32,6 +31,8 @@
   gap: 60px;
   align-items: flex-start;
 }
+
+/* ── Left Content ─────────────────────────────────────────────────────────── */
 
 .leftContent {
   display: flex;
@@ -67,7 +68,6 @@
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  /* Metallic white -> silver finish, consistent with other section headings */
   background: linear-gradient(180deg, #ffffff 0%, #aebccf 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -76,7 +76,6 @@
   filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
 }
 
-/* Gradient-highlighted key phrase inside the heading */
 .title em {
   font-style: normal;
   background: linear-gradient(135deg, var(--color-cyan) 0%, var(--color-neon-green) 100%);
@@ -92,7 +91,7 @@
   line-height: 1.6;
 }
 
-/* Tactical Tab System styles */
+/* Tactical Tab System */
 .tabContainer {
   display: flex;
   gap: 8px;
@@ -140,7 +139,7 @@
   width: 100%;
 }
 
-/* Live Waveform Monitor styles */
+/* Waveform */
 .waveformContainer {
   background: rgba(5, 8, 22, 0.35);
   border: 1px solid var(--color-glass-border);
@@ -172,7 +171,7 @@
   transition: stroke 0.3s ease;
 }
 
-/* Regional Nodes Scanner tab */
+/* Scanner tab */
 .scannerGrid {
   display: flex;
   flex-direction: column;
@@ -182,10 +181,7 @@
   padding-right: 6px;
 }
 
-.scannerGrid::-webkit-scrollbar {
-  width: 4px;
-}
-
+.scannerGrid::-webkit-scrollbar { width: 4px; }
 .scannerGrid::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 10px;
@@ -212,13 +208,8 @@
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-.scannerCode {
-  font-weight: 700;
-}
-
-.scannerName {
-  color: #ffffff;
-}
+.scannerCode { font-weight: 700; }
+.scannerName { color: #ffffff; }
 
 .loadBarWrapper {
   display: flex;
@@ -255,7 +246,7 @@
   font-weight: 600;
 }
 
-/* Security Panel tab */
+/* Security tab */
 .securityPanel {
   display: flex;
   flex-direction: column;
@@ -274,13 +265,8 @@
   font-size: 0.7rem;
 }
 
-.securityRow span {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.securityRow strong {
-  color: #ffffff;
-}
+.securityRow span { color: rgba(255, 255, 255, 0.4); }
+.securityRow strong { color: #ffffff; }
 
 .securityKey {
   font-size: 0.6rem;
@@ -294,6 +280,7 @@
   white-space: nowrap;
 }
 
+/* Stat boxes */
 .infraStats {
   display: flex;
   gap: 16px;
@@ -330,6 +317,7 @@
   margin-top: 2px;
 }
 
+/* Terminal log */
 .connectionLog {
   background: rgba(5, 8, 22, 0.4);
   border: 1px solid var(--color-glass-border);
@@ -367,426 +355,249 @@
   line-height: 1.4;
 }
 
-/* Right Content: Redesigned Network Map */
+/* ── Right Content: Coverage Visual ──────────────────────────────────────── */
+
 .rightContent {
   display: flex;
   justify-content: center;
-  align-items: center;
-  perspective: 1200px;
+  align-items: flex-start;
+  padding-top: 8px;
 }
 
-.mapContainer {
-  position: relative;
-  width: 480px;
-  height: 520px;
-  background: rgba(8, 17, 32, 0.15);
-  border: 1px solid var(--color-glass-border);
+.coverageCard {
+  width: 100%;
+  background: rgba(8, 17, 32, 0.5);
+  border: 1px solid rgba(0, 217, 255, 0.12);
   border-radius: 24px;
-  box-shadow: var(--glow-glass), inset 0 0 30px rgba(0, 217, 255, 0.04);
+  padding: 32px 28px 24px;
+  box-shadow:
+    0 0 40px rgba(0, 217, 255, 0.06),
+    0 0 80px rgba(124, 58, 237, 0.04),
+    inset 0 0 30px rgba(0, 217, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: relative;
   overflow: hidden;
-  transform-style: preserve-3d;
 }
 
-/* Viewfinder Corner Brackets */
-.cornerBracket {
+/* Subtle top-left ambient glow inside the card */
+.coverageCard::before {
+  content: '';
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid rgba(0, 217, 255, 0.3);
-  z-index: 8;
+  top: -40px;
+  left: 30%;
+  width: 40%;
+  height: 120px;
+  background: radial-gradient(ellipse, rgba(0, 217, 255, 0.07) 0%, transparent 70%);
   pointer-events: none;
 }
 
-.cornerTL {
-  top: 14px;
-  left: 14px;
-  border-right: none;
-  border-bottom: none;
-}
-
-.cornerTR {
-  top: 14px;
-  right: 14px;
-  border-left: none;
-  border-bottom: none;
-}
-
-.cornerBL {
-  bottom: 14px;
-  left: 14px;
-  border-right: none;
-  border-top: none;
-}
-
-.cornerBR {
-  bottom: 14px;
-  right: 14px;
-  border-left: none;
-  border-top: none;
-}
-
-/* HUD Overlay panels */
-.mapHudOverlay {
-  position: absolute;
-  top: 14px;
-  left: 45px;
-  right: 45px;
+/* Coverage badge */
+.coverageBadgeWrap {
   display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  color: rgba(255, 255, 255, 0.35);
-  z-index: 8;
-  pointer-events: none;
-  letter-spacing: 0.05em;
-}
-
-.hudScanMode {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pulsingGlowDot {
-  width: 4px;
-  height: 4px;
-  background: var(--color-cyan);
-  border-radius: 50%;
-  box-shadow: 0 0 6px var(--color-cyan);
-  animation: blinkDot 1.2s infinite ease-in-out;
-}
-
-@keyframes blinkDot {
-  0%, 100% {
-    opacity: 0.2;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.mapSvg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 3;
-}
-
-/* Coordinate Grid Lines */
-.mapGridLines line {
-  stroke: rgba(255, 255, 255, 0.015);
-  stroke-width: 0.4px;
-  stroke-dasharray: 1 3;
-}
-
-.gridText {
-  font-family: var(--font-mono);
-  font-size: 2px;
-  fill: rgba(255, 255, 255, 0.15);
-  user-select: none;
-}
-
-/* Bezier curved pathways */
-.mapConnectionPath {
-  stroke-width: 0.8;
-  fill: none;
-  transition: stroke 0.4s ease, stroke-width 0.4s ease;
-}
-
-.mapConnectionPathActive {
-  stroke-width: 1.4;
-}
-
-/* Fiber flow animated dashed packets */
-.mapConnectionFlow {
-  stroke: rgba(0, 217, 255, 0.15);
-  stroke-width: 1;
-  stroke-dasharray: 6 90;
-  fill: none;
-  animation: flowAnimation 5s infinite linear;
-}
-
-.mapConnectionFlowActive {
-  stroke: var(--color-neon-green);
-  stroke-width: 1.8;
-  stroke-dasharray: 10 50;
-  animation: flowAnimationActive 1.8s infinite linear;
-  filter: drop-shadow(0 0 2.5px var(--color-neon-green));
-}
-
-@keyframes flowAnimation {
-  from {
-    stroke-dashoffset: 150;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes flowAnimationActive {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Interactive cursor coordinate lasers */
-.laserLine {
-  stroke: rgba(0, 217, 255, 0.35);
-  stroke-dasharray: 1 3;
-  stroke-width: 0.4px;
-  pointer-events: none;
-}
-
-.laserText {
-  font-family: var(--font-mono);
-  font-size: 2.2px;
-  fill: rgba(0, 217, 255, 0.8);
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Dense Dot Matrix Silhouette outline */
-.abstractSilhouette {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.mapDotParticle {
-  position: absolute;
-  width: 2.5px;
-  height: 2.5px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: background 0.4s ease, opacity 0.4s ease;
-  animation: dotRippleAnimation 4s infinite linear;
-  animation-delay: calc(var(--distance) * 0.02s);
-}
-
-@keyframes dotRippleAnimation {
-  0% {
-    opacity: 0.05;
-    background: rgba(255, 255, 255, 0.05);
-    transform: translate(-50%, -50%) scale(1);
-  }
-  8% {
-    opacity: 0.4;
-    background: var(--color-cyan);
-    transform: translate(-50%, -50%) scale(1.4);
-    box-shadow: 0 0 3px var(--color-cyan);
-  }
-  16% {
-    opacity: 0.15;
-    background: rgba(0, 217, 255, 0.1);
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: none;
-  }
-  24%, 100% {
-    opacity: 0.04;
-    background: rgba(255, 255, 255, 0.04);
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-/* Active city target HUD indicators */
-.cityNode {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  cursor: pointer;
 }
 
-.hudRingOuter {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px dashed currentColor;
-  opacity: 0.25;
-  animation: rotateCW 12s infinite linear;
-  pointer-events: none;
-  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.hudRingInner {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  opacity: 0.3;
-  animation: rotateCCW 6s infinite linear;
-  pointer-events: none;
-  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.nodeCore {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
-  z-index: 2;
-  pointer-events: none;
-  transition: transform 0.3s ease;
-}
-
-.cityNameLabel {
-  position: absolute;
-  top: 24px;
+.coverageBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.18) 0%, rgba(0, 217, 255, 0.12) 100%);
+  border: 1px solid rgba(0, 217, 255, 0.3);
+  border-radius: 9999px;
+  padding: 9px 22px;
   font-family: var(--font-mono);
-  font-size: 0.55rem;
-  color: rgba(255, 255, 255, 0.35);
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  pointer-events: none;
-  transition: color 0.3s ease, text-shadow 0.3s ease;
-}
-
-.nodeCoordinates {
-  position: absolute;
-  top: -18px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 0.52rem;
-  white-space: nowrap;
-  background: rgba(5, 8, 22, 0.9);
-  border: 1px solid currentColor;
-  padding: 1px 6px;
-  border-radius: 3px;
-  pointer-events: none;
-  z-index: 6;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-}
-
-/* Active Node Overrides */
-.cityNodeActive .cityNameLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 0 5px rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 0 24px rgba(0, 217, 255, 0.18),
+    inset 0 0 12px rgba(0, 217, 255, 0.06);
 }
 
-.cityNodeActive .hudRingOuter {
-  opacity: 0.8;
-  width: 26px;
-  height: 26px;
-  border-width: 1.5px;
-  animation: rotateCW 4s infinite linear;
+/* Spinning ring inside the badge */
+.coverageSpinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 217, 255, 0.2);
+  border-top-color: var(--color-cyan);
+  border-right-color: var(--color-neon-green);
+  animation: spinCoverage 1.8s linear infinite;
+  flex-shrink: 0;
 }
 
-.cityNodeActive .hudRingInner {
-  opacity: 0.9;
-  width: 14px;
-  height: 14px;
-  animation: rotateCCW 2s infinite linear;
+@keyframes spinCoverage {
+  to { transform: rotate(360deg); }
 }
 
-.cityNodeActive .nodeCore {
-  transform: scale(1.4);
-}
-
-@keyframes rotateCW {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes rotateCCW {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-/* Telemetry popup info node details */
-.cityInfoPopup {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  z-index: 10;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: rgba(5, 8, 22, 0.95);
-  border-left: 3.5px solid var(--color-cyan);
+/* Body: rows + vertical line */
+.coverageBody {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
-  box-shadow: var(--glow-glass), 0 10px 30px rgba(0,0,0,0.6);
+  gap: 0;
+  padding: 0 4px;
+}
+
+/* The vertical connector line */
+.coverageVLine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 217, 255, 0.05),
+    rgba(0, 217, 255, 0.25) 15%,
+    rgba(0, 217, 255, 0.25) 85%,
+    rgba(0, 217, 255, 0.05)
+  );
   pointer-events: none;
 }
 
-.popupHeader {
+/* Each row */
+.coverageRow {
+  display: grid;
+  grid-template-columns: 1fr 16px 1fr;
+  align-items: center;
+  gap: 0;
+  padding: 10px 0;
+  position: relative;
+}
+
+/* Left skeleton bars */
+.coverageLeftBars {
   display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 20px;
+  align-items: flex-end;
+}
+
+.skeletonBar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerBar 2.4s ease-in-out infinite;
+}
+
+@keyframes shimmerBar {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Dot on the line */
+.coverageDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  justify-self: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.coverageDotActive {
+  border-color: var(--color-cyan);
+  background: rgba(0, 217, 255, 0.18);
+  box-shadow: 0 0 8px rgba(0, 217, 255, 0.5), 0 0 3px var(--color-cyan);
+}
+
+/* Right tag chip */
+.coverageTag {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  margin-left: 14px;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  width: fit-content;
+}
+
+.coverageTagActive {
+  border-color: rgba(0, 217, 255, 0.3);
+  background: rgba(0, 217, 255, 0.05);
+  box-shadow: 0 0 12px rgba(0, 217, 255, 0.1);
+}
+
+.coverageTagLabel {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 6px;
-}
-
-.popupHeader h4 {
-  margin: 0;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.popupStats {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.popupStatRow {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.popupStatRow strong {
-  color: #ffffff;
-}
-
-.popupFooter {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  color: rgba(255, 255, 255, 0.35);
-  border-top: 1px solid transparent;
-  padding-top: 6px;
-  margin-top: 2px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
   letter-spacing: 0.02em;
 }
 
-/* Responsive queries */
+.coverageTagActive .coverageTagLabel {
+  color: #ffffff;
+}
+
+.coverageCheck {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-neon-green);
+  text-shadow: 0 0 8px rgba(0, 255, 178, 0.6);
+  line-height: 1;
+}
+
+/* Footer */
+.coverageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.04em;
+}
+
+.coverageFooter strong {
+  color: var(--color-cyan);
+  font-weight: 700;
+}
+
+.coverageFooterStat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.coverageFooterDot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
 @media (max-width: 1024px) {
   .gridContainer {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .mapContainer {
+  .coverageCard {
+    max-width: 480px;
     margin: 0 auto;
   }
 }
@@ -812,22 +623,15 @@
     font-size: 0.65rem;
   }
   .loadBarWrapper {
-    display: none; /* Hide load graph columns on mobile scanners */
+    display: none;
   }
   .infraStats {
     flex-direction: column;
   }
-  .mapContainer {
-    width: 100%;
-    max-width: 380px;
-    height: 420px;
-    border-radius: 16px;
+  .coverageTag {
+    padding: 5px 10px;
   }
-  /* Map coordinates adjustments on scale down */
-  .cityNameLabel {
-    display: none; /* Hide node labels on super-small devices */
-  }
-  .gridText {
-    display: none; /* Hide degrees on small screens */
+  .coverageTagLabel {
+    font-size: 0.65rem;
   }
 }
