@@ -36,10 +36,15 @@
 
 .mainTitle {
   font-family: var(--font-headings);
-  font-size: 2.2rem;
+  font-size: 2.4rem;
   font-weight: 800;
-  color: #ffffff;
   letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #aebccf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
 }
 
 .description {
@@ -89,6 +94,19 @@
   pointer-events: none;
 }
 
+.dashboardGlow {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 50%;
+  height: 70%;
+  background: radial-gradient(circle, rgba(0, 217, 255, 0.12) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+  animation: floatElement 18s infinite alternate ease-in-out;
+}
+
 /* Sidebar */
 .sidebar {
   background: rgba(5, 8, 22, 0.65);
@@ -127,9 +145,7 @@
 }
 
 .menuBtn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  position: relative;
   background: transparent;
   border: 1px solid transparent;
   color: rgba(255, 255, 255, 0.4);
@@ -139,12 +155,27 @@
   font-weight: 500;
   font-size: 0.88rem;
   text-align: left;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.menuBtnContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menuPill {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: rgba(0, 217, 255, 0.08);
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  box-shadow: 0 0 14px rgba(0, 217, 255, 0.12);
 }
 
 .menuBtnActive {
-  background: rgba(0, 217, 255, 0.06);
-  border-color: rgba(0, 217, 255, 0.15);
   color: var(--color-cyan);
   text-shadow: 0 0 5px rgba(0, 217, 255, 0.15);
 }
@@ -261,6 +292,11 @@
   border-radius: 16px;
   height: 100%;
   overflow: hidden;
+  transition: transform var(--transition-medium), border-color var(--transition-medium), box-shadow var(--transition-medium);
+}
+
+.widgetCard:hover {
+  transform: translateY(-4px);
 }
 
 .widgetHeader {

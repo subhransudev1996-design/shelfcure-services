@@ -1,23 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import styles from './CustomCursor.module.css';
 
 export default function CustomCursor() {
+  const pathname = usePathname();
+  const isAdminPanel = pathname.startsWith('/admin');
+
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [cursorText, setCursorText] = useState('');
-  
+
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
-  
+
   // Spring physics config for smooth trailing motion
   const springConfig = { damping: 30, stiffness: 300, mass: 0.6 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
+    // The admin panel keeps the native cursor; it's a data-dense UI, not a marketing surface.
+    if (isAdminPanel) {
+      return;
+    }
+
     // Disable custom cursor on mobile/touch devices
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     if (isTouchDevice) {
@@ -61,7 +70,7 @@ export default function CustomCursor() {
       window.removeEventListener('mousemove', moveCursor);
       window.removeEventListener('mouseover', handleMouseOver);
     };
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, isAdminPanel]);
 
   if (!isVisible) return null;
 

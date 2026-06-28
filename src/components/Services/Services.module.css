@@ -58,9 +58,14 @@
   font-family: var(--font-headings);
   font-size: 2.2rem;
   font-weight: 800;
-  color: #ffffff;
   letter-spacing: -0.01em;
   line-height: 1.2;
+  background: linear-gradient(180deg, #ffffff 0%, #aebccf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
 }
 
 .navMenu {
@@ -85,6 +90,10 @@
   opacity: 0.4;
   position: relative;
   transition: opacity 0.3s, transform 0.3s;
+}
+
+.navItem:hover:not(.navItemActive) {
+  opacity: 0.75;
 }
 
 .navItemActive {
@@ -137,23 +146,73 @@
   position: relative;
   overflow: hidden;
   box-shadow: var(--glow-glass);
+  transition: border-color var(--transition-medium), box-shadow var(--transition-medium);
+  will-change: transform;
+}
+
+.serviceCard:hover {
+  box-shadow: var(--glow-glass), 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+/* Cursor-tracked spotlight glow, driven by TiltCard's pointer motion values */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+  pointer-events: none;
+}
+
+.serviceCard:hover .spotlight {
+  opacity: 1;
+}
+
+/* One-shot diagonal light sweep on hover */
+.shimmer {
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.07) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  z-index: -1;
+  transition: left 0.7s ease;
+}
+
+.serviceCard:hover .shimmer {
+  left: 150%;
 }
 
 .cardGlow1 {
   background: radial-gradient(circle at 100% 0%, rgba(0, 217, 255, 0.08) 0%, transparent 60%);
   border-color: rgba(0, 217, 255, 0.15);
 }
+.cardGlow1:hover {
+  border-color: rgba(0, 217, 255, 0.35);
+}
 .cardGlow2 {
   background: radial-gradient(circle at 100% 0%, rgba(0, 255, 178, 0.08) 0%, transparent 60%);
   border-color: rgba(0, 255, 178, 0.15);
+}
+.cardGlow2:hover {
+  border-color: rgba(0, 255, 178, 0.35);
 }
 .cardGlow3 {
   background: radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 60%);
   border-color: rgba(124, 58, 237, 0.15);
 }
+.cardGlow3:hover {
+  border-color: rgba(124, 58, 237, 0.35);
+}
 .cardGlow4 {
   background: radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 60%);
   border-color: rgba(59, 130, 246, 0.15);
+}
+.cardGlow4:hover {
+  border-color: rgba(59, 130, 246, 0.35);
 }
 
 .panelLeft {
@@ -172,6 +231,12 @@
   padding: 4px 12px;
   border-radius: 12px;
   width: fit-content;
+  animation: badgeGlowPulse 3s infinite ease-in-out;
+}
+
+@keyframes badgeGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(0, 217, 255, 0); }
+  50% { box-shadow: 0 0 12px rgba(0, 217, 255, 0.35); }
 }
 
 .panelTitle {
@@ -204,12 +269,13 @@
   border: 1px solid transparent;
   padding: 8px 12px;
   border-radius: 8px;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.activeItem {
-  background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 255, 255, 0.05);
+.featureItem:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(0, 217, 255, 0.12);
+  transform: translateX(4px);
 }
 
 .checkIcon {
@@ -252,6 +318,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.panelRight > * {
+  transition: transform var(--transition-medium);
+}
+
+.serviceCard:hover .panelRight > * {
+  transform: scale(1.03);
 }
 
 /* 3D Dashboard Floating Card (Pharmacy OS) */

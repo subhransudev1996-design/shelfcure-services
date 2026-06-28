@@ -55,6 +55,13 @@ function CountUp({ end, suffix = '', decimals = 0 }: { end: number; suffix?: str
   );
 }
 
+function hexToRgba(hex: string, alpha: number) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 // 1. Constellation Network Visualizer (Pharmacies Powered)
 function ConstellationVisualizer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -66,59 +73,100 @@ function ConstellationVisualizer() {
     if (!ctx) return;
 
     let frameId: number;
-    const width = (canvas.width = 160);
-    const height = (canvas.height = 80);
+    let width = 0;
+    let height = 0;
+    let time = 0;
 
-    const points = [
-      { x: 30, y: 25, vx: 0.15, vy: 0.15, radius: 2.2 },
-      { x: 130, y: 30, vx: -0.2, vy: 0.15, radius: 2.8 },
-      { x: 50, y: 60, vx: 0.18, vy: -0.15, radius: 2.2 },
-      { x: 110, y: 65, vx: -0.12, vy: -0.18, radius: 3.2 },
-      { x: 80, y: 15, vx: 0.12, vy: 0.2, radius: 2.5 },
-    ];
+    const palette = ['#00D9FF', '#00FFB2', '#7C3AED', '#3B82F6'];
+    const points = Array.from({ length: 9 }).map(() => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00045,
+      vy: (Math.random() - 0.5) * 0.00045,
+      radius: 1.6 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+      color: palette[Math.floor(Math.random() * palette.length)],
+    }));
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
 
     const draw = () => {
+      time += 0.02;
       ctx.clearRect(0, 0, width, height);
 
-      // Draw connecting mesh lines
-      ctx.beginPath();
-      ctx.strokeStyle = 'rgba(0, 217, 255, 0.15)';
-      ctx.lineWidth = 0.8;
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          ctx.moveTo(points[i].x, points[i].y);
-          ctx.lineTo(points[j].x, points[j].y);
-        }
-      }
-      ctx.stroke();
+      const pad = 8;
+      const innerW = width - pad * 2;
+      const innerH = height - pad * 2;
 
-      // Update & Draw points
       points.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
+        if (p.x < 0 || p.x > 1) p.vx *= -1;
+        if (p.y < 0 || p.y > 1) p.vy *= -1;
+      });
 
-        // Boundary checks
-        if (p.x < 10 || p.x > width - 10) p.vx *= -1;
-        if (p.y < 10 || p.y > height - 10) p.vy *= -1;
+      // Mesh lines glow brighter the closer two nodes are
+      const maxDist = Math.max(width, height) * 0.6;
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const a = points[i];
+          const b = points[j];
+          const ax = pad + a.x * innerW;
+          const ay = pad + a.y * innerH;
+          const bx = pad + b.x * innerW;
+          const by = pad + b.y * innerH;
+          const dist = Math.hypot(ax - bx, ay - by);
+          if (dist < maxDist) {
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.strokeStyle = `rgba(0, 217, 255, ${(1 - dist / maxDist) * 0.4})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
 
-        // Glow outer
+      // Twinkling, multi-color nodes
+      points.forEach((p) => {
+        const px = pad + p.x * innerW;
+        const py = pad + p.y * innerH;
+        const twinkle = 0.6 + Math.sin(time * 1.6 + p.phase) * 0.4;
+        const r = p.radius * (0.85 + twinkle * 0.3);
+
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 217, 255, 0.18)';
+        ctx.arc(px, py, r * 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(p.color, 0.1 * twinkle + 0.04);
         ctx.fill();
 
-        // Solid inner dot
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = 'var(--color-cyan, #00D9FF)';
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.6 + twinkle * 0.4;
         ctx.fill();
+        ctx.globalAlpha = 1;
       });
 
       frameId = requestAnimationFrame(draw);
     };
 
     draw();
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+    };
   }, []);
 
   return <canvas ref={canvasRef} className={styles.constellationCanvas} />;
@@ -280,6 +328,7 @@ function TerminalLogs() {
     'SYS_BOOT: Initializing audit loops...',
     'AUDIT_DAEMON: Listening on counter feeds...',
     'SYNC_VAULT: Cache alignment check OK',
+    'TEST_RUNNER: 12,480 cases queued for execution',
   ]);
 
   useEffect(() => {

@@ -71,9 +71,12 @@ export default function Preview() {
 
         {/* Dashboard Frame (emerges from wireframe -> full glass panels) */}
         <div className={`${styles.dashboardWrapper} ${isInitialized ? styles.initialized : styles.wireframe}`}>
-          
+
           {/* Wireframe Scanner Line (visible during boot) */}
           {!isInitialized && <div className={styles.wireframePulse} />}
+
+          {/* Ambient depth glow drifting behind the panels */}
+          <div className={styles.dashboardGlow} />
 
           {/* Sidebar */}
           <div className={styles.sidebar}>
@@ -94,8 +97,17 @@ export default function Preview() {
                   onClick={() => setActiveModule(mod.id as ActiveModule)}
                   data-cursor="SELECT"
                 >
-                  {mod.icon}
-                  <span>{mod.label}</span>
+                  {activeModule === mod.id && (
+                    <motion.div
+                      layoutId="activeMenuPill"
+                      className={styles.menuPill}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className={styles.menuBtnContent}>
+                    {mod.icon}
+                    <span>{mod.label}</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -176,14 +188,27 @@ export default function Preview() {
                       <div className={styles.chartWrapper}>
                         {/* Custom SVG Line graph */}
                         <svg width="100%" height="110" viewBox="0 0 200 110">
-                          <path
+                          <motion.path
                             d="M0,90 L30,80 L60,85 L90,45 L120,60 L150,20 L180,30 L200,10"
                             fill="none"
                             stroke="var(--color-cyan)"
                             strokeWidth="2.5"
+                            initial={{ pathLength: 0, opacity: 0 }}
+                            animate={{ pathLength: 1, opacity: 1 }}
+                            transition={{ duration: 1.2, ease: 'easeInOut' }}
                           />
-                          <circle cx="150" cy="20" r="3.5" fill="var(--color-neon-green)" />
-                          <circle cx="200" cy="10" r="3.5" fill="var(--color-cyan)" />
+                          <motion.circle
+                            cx="150" cy="20" r="3.5" fill="var(--color-neon-green)"
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 1, duration: 0.3 }}
+                          />
+                          <motion.circle
+                            cx="200" cy="10" r="3.5" fill="var(--color-cyan)"
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 1.1, duration: 0.3 }}
+                          />
                         </svg>
                       </div>
                       <div className={styles.chartLegend}>
@@ -241,14 +266,15 @@ export default function Preview() {
                             { x: 140, h: 70, c: 'var(--color-purple)' },
                             { x: 170, h: 90, c: 'var(--color-neon-green)' },
                           ].map((bar, bIdx) => (
-                            <rect
+                            <motion.rect
                               key={bIdx}
                               x={bar.x}
-                              y={100 - bar.h}
                               width="16"
-                              height={bar.h}
                               fill={bar.c}
                               rx="3"
+                              initial={{ height: 0, y: 100 }}
+                              animate={{ height: bar.h, y: 100 - bar.h }}
+                              transition={{ duration: 0.6, delay: bIdx * 0.08, ease: 'easeOut' }}
                             />
                           ))}
                         </svg>
@@ -305,7 +331,7 @@ export default function Preview() {
                         <div className={styles.radialGauge}>
                           <svg width="100" height="100" viewBox="0 0 100 100">
                             <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="6" />
-                            <circle
+                            <motion.circle
                               cx="50"
                               cy="50"
                               r="40"
@@ -313,9 +339,11 @@ export default function Preview() {
                               stroke="var(--color-neon-green)"
                               strokeWidth="6"
                               strokeDasharray="251.2"
-                              strokeDashoffset="15"
                               strokeLinecap="round"
                               transform="rotate(-90 50 50)"
+                              initial={{ strokeDashoffset: 251.2 }}
+                              animate={{ strokeDashoffset: 15 }}
+                              transition={{ duration: 1.4, ease: 'easeOut' }}
                             />
                             <text x="50" y="55" textAnchor="middle" fill="#ffffff" fontSize="16" fontWeight="bold" fontFamily="var(--font-mono)">
                               94%

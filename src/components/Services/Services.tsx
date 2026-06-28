@@ -1,9 +1,85 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform, useMotionTemplate, useInView, animate } from 'framer-motion';
 import { Cpu, CheckCircle2 } from 'lucide-react';
 import styles from './Services.module.css';
+
+function TiltCard({
+  cardRef,
+  className,
+  children,
+}: {
+  cardRef: React.RefObject<HTMLDivElement | null>;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useTransform(mouseY, [-0.5, 0.5], [7, -7]);
+  const rotateY = useTransform(mouseX, [-0.5, 0.5], [-7, 7]);
+  const spotX = useTransform(mouseX, [-0.5, 0.5], ['0%', '100%']);
+  const spotY = useTransform(mouseY, [-0.5, 0.5], ['0%', '100%']);
+  const spotlightBackground = useMotionTemplate`radial-gradient(280px circle at ${spotX} ${spotY}, rgba(0, 217, 255, 0.16), transparent 70%)`;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={cardRef}
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-20%' }}
+      transition={{ duration: 0.8 }}
+      whileHover={{ scale: 1.012 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      className={className}
+    >
+      <motion.div className={styles.spotlight} style={{ background: spotlightBackground }} />
+      <div className={styles.shimmer} />
+      {children}
+    </motion.div>
+  );
+}
+
+function CountUp({
+  value,
+  prefix = '',
+  suffix = '',
+  decimals = 0,
+}: {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: '-20%' });
+  const [display, setDisplay] = useState(`${prefix}0${suffix}`);
+
+  useEffect(() => {
+    if (!isInView) return;
+    const controls = animate(0, value, {
+      duration: 1.4,
+      ease: 'easeOut',
+      onUpdate: (v) => setDisplay(`${prefix}${v.toFixed(decimals)}${suffix}`),
+    });
+    return () => controls.stop();
+  }, [isInView, value, prefix, suffix, decimals]);
+
+  return <span ref={ref}>{display}</span>;
+}
 
 export default function Services() {
   const [activeService, setActiveService] = useState(0);
@@ -93,10 +169,16 @@ export default function Services() {
       <div className={styles.servicesGrid}>
         {/* Left Sticky Column */}
         <div className={styles.leftColumn}>
-          <div className={styles.sectionHeader}>
+          <motion.div
+            className={styles.sectionHeader}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-20%' }}
+            transition={{ duration: 0.7 }}
+          >
             <div className={styles.sub}>OUR SERVICE SUITE</div>
             <h2 className={styles.sectionTitle}>Custom Digital Solutions for Modern Healthcare</h2>
-          </div>
+          </motion.div>
           
           <nav className={styles.navMenu}>
             {navItems.map((item, idx) => (
@@ -123,14 +205,7 @@ export default function Services() {
         {/* Right Scrolling Column */}
         <div className={styles.rightColumn}>
           {/* CARD 1: Web & Webapp Engineering */}
-          <motion.div
-            ref={cardRef0}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20%' }}
-            transition={{ duration: 0.8 }}
-            className={`${styles.serviceCard} ${styles.cardGlow1}`}
-          >
+          <TiltCard cardRef={cardRef0} className={`${styles.serviceCard} ${styles.cardGlow1}`}>
             <div className={styles.panelLeft}>
               <div className={styles.pillActive}>SERVICE 01</div>
               <h3 className={styles.panelTitle}>Custom Web & Webapp Engineering</h3>
@@ -144,14 +219,21 @@ export default function Services() {
                   { id: 'billing', label: 'Billing & Checkout Webapps', detail: 'Instant invoice rendering with direct split insurance engines.' },
                   { id: 'databases', label: 'Secure Cloud Databases', detail: 'Highly optimized data sync loops with automated backups.' },
                   { id: 'crm', label: 'Patient Engagement Panels', detail: 'Automated notification systems triggered via web hooks.' },
-                ].map((f) => (
-                  <div key={f.id} className={styles.featureItem}>
+                ].map((f, idx) => (
+                  <motion.div
+                    key={f.id}
+                    className={styles.featureItem}
+                    initial={{ opacity: 0, x: -16 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: '-20%' }}
+                    transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  >
                     <CheckCircle2 size={16} className={styles.checkIcon} />
                     <div>
                       <h4>{f.label}</h4>
                       <p>{f.detail}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -185,26 +267,19 @@ export default function Services() {
                 <div className={styles.dashboardStats}>
                   <div>
                     <span>RESPONSE</span>
-                    <strong>14 ms</strong>
+                    <strong><CountUp value={14} suffix=" ms" /></strong>
                   </div>
                   <div>
                     <span>UPTIME</span>
-                    <strong>99.99%</strong>
+                    <strong><CountUp value={99.99} suffix="%" decimals={2} /></strong>
                   </div>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </TiltCard>
 
           {/* CARD 2: Mobile App Development */}
-          <motion.div
-            ref={cardRef1}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20%' }}
-            transition={{ duration: 0.8 }}
-            className={`${styles.serviceCard} ${styles.cardGlow2}`}
-          >
+          <TiltCard cardRef={cardRef1} className={`${styles.serviceCard} ${styles.cardGlow2}`}>
             <div className={styles.panelLeft}>
               <div className={styles.pillActive}>SERVICE 02</div>
               <h3 className={styles.panelTitle}>Healthcare Mobile App Development</h3>
@@ -268,17 +343,17 @@ export default function Services() {
                       <div className={styles.ringsLegendRow}>
                         <span className={styles.ringsDot} style={{ background: 'var(--color-cyan)' }} />
                         <span>MOVE</span>
-                        <strong style={{ color: 'var(--color-cyan)' }}>76%</strong>
+                        <strong style={{ color: 'var(--color-cyan)' }}><CountUp value={76} suffix="%" /></strong>
                       </div>
                       <div className={styles.ringsLegendRow}>
                         <span className={styles.ringsDot} style={{ background: 'var(--color-neon-green)' }} />
                         <span>EXERCISE</span>
-                        <strong style={{ color: 'var(--color-neon-green)' }}>80%</strong>
+                        <strong style={{ color: 'var(--color-neon-green)' }}><CountUp value={80} suffix="%" /></strong>
                       </div>
                       <div className={styles.ringsLegendRow}>
                         <span className={styles.ringsDot} style={{ background: 'var(--color-purple)' }} />
                         <span>STAND</span>
-                        <strong style={{ color: 'var(--color-purple)' }}>80%</strong>
+                        <strong style={{ color: 'var(--color-purple)' }}><CountUp value={80} suffix="%" /></strong>
                       </div>
                     </div>
                   </div>
@@ -287,7 +362,7 @@ export default function Services() {
                   <div className={styles.telemetryMiniCard}>
                     <span>PATIENT VITALS</span>
                     <div className={styles.rateRow}>
-                      <h3>78 BPM</h3>
+                      <h3><CountUp value={78} suffix=" BPM" /></h3>
                       <div className={styles.ecgGraphic}>
                         <svg viewBox="0 0 50 20" className={styles.miniEcg}>
                           <path d="M0,10 L15,10 L18,3 L22,17 L26,10 L50,10" fill="none" stroke="var(--color-neon-green)" strokeWidth="1.5" />
@@ -306,26 +381,19 @@ export default function Services() {
               <div className={styles.statsCardGrid}>
                 <div className={`glass-panel ${styles.miniStat}`}>
                   <span className={styles.miniStatLabel}>PATIENT ADOPTION</span>
-                  <p className={styles.miniStatValue}>+85%</p>
+                  <p className={styles.miniStatValue}><CountUp value={85} prefix="+" suffix="%" /></p>
                 </div>
                 <div className={`glass-panel ${styles.miniStat}`}>
                   <span className={styles.miniStatLabel}>APP STORE RATINGS</span>
-                  <p className={styles.miniStatValue}>4.9★</p>
+                  <p className={styles.miniStatValue}><CountUp value={4.9} decimals={1} suffix="★" /></p>
                 </div>
               </div>
               </div>{/* /phone2Wrapper */}
             </div>
-          </motion.div>
+          </TiltCard>
 
           {/* CARD 3: Desktop Software & Integrations */}
-          <motion.div
-            ref={cardRef2}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20%' }}
-            transition={{ duration: 0.8 }}
-            className={`${styles.serviceCard} ${styles.cardGlow3}`}
-          >
+          <TiltCard cardRef={cardRef2} className={`${styles.serviceCard} ${styles.cardGlow3}`}>
             <div className={styles.panelLeft}>
               <div className={styles.pillActive}>SERVICE 03</div>
               <h3 className={styles.panelTitle}>Desktop Software & Integrations</h3>
@@ -382,17 +450,10 @@ export default function Services() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </TiltCard>
 
           {/* CARD 4: Custom Software & AI Core */}
-          <motion.div
-            ref={cardRef3}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20%' }}
-            transition={{ duration: 0.8 }}
-            className={`${styles.serviceCard} ${styles.cardGlow4}`}
-          >
+          <TiltCard cardRef={cardRef3} className={`${styles.serviceCard} ${styles.cardGlow4}`}>
             <div className={styles.panelLeft}>
               <div className={styles.pillActive}>SERVICE 04</div>
               <h3 className={styles.panelTitle}>Custom Software & AI Architecture</h3>
@@ -433,7 +494,7 @@ export default function Services() {
                 <div className={`${styles.telemetryTag} ${styles.tag2}`}>AUDITED: v2.4</div>
               </div>
             </div>
-          </motion.div>
+          </TiltCard>
         </div>
       </div>
     </div>
