@@ -32,8 +32,11 @@ export default function InvestmentsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<InvestmentForm>({
-    projectId: '', category: 'infrastructure', amount: 0, date: '', description: '',
+    projectId: '', category: 'infrastructure', amount: 0, date: '', description: '', campaignId: '',
   });
+
+  const campaignName = (id: string) =>
+    id ? (data.campaigns.find((c) => c.id === id)?.name ?? 'Unknown campaign') : '';
 
   const projectName = (id: string) =>
     id ? (data.projects.find((p) => p.id === id)?.name ?? 'Unknown project') : 'Company-level';
@@ -83,7 +86,7 @@ export default function InvestmentsPage() {
     setEditingId(null);
     setForm({
       projectId: '', category: 'infrastructure', amount: 0,
-      date: new Date().toISOString().slice(0, 10), description: '',
+      date: new Date().toISOString().slice(0, 10), description: '', campaignId: '',
     });
     setModalOpen(true);
   };
@@ -92,7 +95,7 @@ export default function InvestmentsPage() {
     setEditingId(i.id);
     setForm({
       projectId: i.projectId, category: i.category, amount: i.amount,
-      date: i.date, description: i.description,
+      date: i.date, description: i.description, campaignId: i.campaignId ?? '',
     });
     setModalOpen(true);
   };
@@ -208,6 +211,7 @@ export default function InvestmentsPage() {
               <th>Description</th>
               <th>Category</th>
               <th>Scope</th>
+              <th>Campaign</th>
               <th>Amount</th>
               <th>Date</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
@@ -215,7 +219,7 @@ export default function InvestmentsPage() {
           </thead>
           <tbody>
             {investments.length === 0 && (
-              <tr><td colSpan={6}><div className={styles.emptyState}>No investments match your filters.</div></td></tr>
+              <tr><td colSpan={7}><div className={styles.emptyState}>No investments match your filters.</div></td></tr>
             )}
             {investments.map((i) => (
               <tr key={i.id}>
@@ -232,6 +236,11 @@ export default function InvestmentsPage() {
                   ) : (
                     <span style={{ color: 'rgba(203,213,225,0.5)' }}>Company-level</span>
                   )}
+                </td>
+                <td>
+                  {i.campaignId
+                    ? <Link href={`/admin/leads?campaign=${i.campaignId}`} className={styles.rowLink}>{campaignName(i.campaignId)}</Link>
+                    : <span style={{ color: 'rgba(203,213,225,0.35)' }}>—</span>}
                 </td>
                 <td className={styles.cellMono}>{formatINR(i.amount)}</td>
                 <td className={styles.cellMono}>{formatDate(i.date)}</td>
@@ -280,6 +289,14 @@ export default function InvestmentsPage() {
                 <label className={styles.formLabel}>Date</label>
                 <input className={styles.input} type="date" value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label className={styles.formLabel}>Campaign</label>
+                <select className={styles.select} value={form.campaignId}
+                  onChange={(e) => setForm({ ...form, campaignId: e.target.value })}>
+                  <option value="">Not attributed</option>
+                  {data.campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
               </div>
               <div className={styles.formFieldFull}>
                 <label className={styles.formLabel}>Description</label>

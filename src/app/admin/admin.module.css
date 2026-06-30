@@ -257,6 +257,41 @@
   margin-bottom: 24px;
 }
 
+.reportGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.reportCard {
+  composes: card;
+  display: block;
+  text-decoration: none;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.reportCard:hover {
+  border-color: rgba(0, 217, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+.reportCardTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-headings);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.reportCardDesc {
+  font-size: 0.82rem;
+  color: rgba(203, 213, 225, 0.6);
+  line-height: 1.6;
+}
+
 .cardTitle {
   display: flex;
   align-items: center;
@@ -887,5 +922,213 @@
 
   .formGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Line item editor (quotations / invoices) ────────────────────────────── */
+
+.lineItemsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+
+.lineItemsTable th {
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-silver);
+  padding: 0 8px 8px;
+}
+
+.lineItemsTable td {
+  padding: 4px 8px;
+  vertical-align: middle;
+}
+
+.lineItemsTable input {
+  width: 100%;
+}
+
+.gstSummary {
+  margin-left: auto;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gstSummaryRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--color-silver);
+}
+
+.gstSummaryTotal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  border-top: 1px solid var(--color-border);
+  padding-top: 8px;
+}
+
+/* ─── Printable documents (quotations / invoices) ─────────────────────────── */
+
+.docSheet {
+  background: #fff;
+  color: #1a1a1a;
+  border-radius: 12px;
+  padding: 40px;
+}
+
+.docSheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.docSheet th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+  padding: 8px 6px;
+}
+
+.docSheet td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #eee;
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+
+  .main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .docSheet {
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .reportPrint .card {
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .reportPrint .cardTitle,
+  .reportPrint .table td,
+  .reportPrint p,
+  .reportPrint h2,
+  .reportPrint h3 {
+    color: #1a1a1a !important;
+  }
+
+  .reportPrint .table th {
+    color: #555 !important;
+    border-bottom: 1px solid #ddd !important;
+  }
+
+  .reportPrint .table td {
+    border-bottom: 1px solid #eee !important;
+  }
+}
+
+/* ─── Task kanban ──────────────────────────────────────────────────────────── */
+
+.kanbanBoard {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(190px, 1fr);
+  gap: 14px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.kanbanColumn {
+  background: var(--color-glass-white);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 80px;
+  min-width: 190px;
+}
+
+.kanbanColumnHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-silver);
+  padding: 0 4px 10px;
+}
+
+.taskCard {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.taskCard:hover {
+  border-color: var(--color-glass-border-active);
+}
+
+.taskCardTitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.taskCardMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--color-silver);
+}
+
+.taskCardBlocked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #FF8FA3;
+  font-size: 0.72rem;
+  margin-top: 6px;
+}
+
+.commentItem {
+  border-top: 1px solid var(--color-glass-border);
+  padding: 10px 0;
+}
+
+.commentMeta {
+  font-size: 0.72rem;
+  color: var(--color-silver);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 640px) {
+  .kanbanBoard {
+    grid-auto-columns: minmax(78vw, 1fr);
   }
 }

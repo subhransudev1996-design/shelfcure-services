@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { STAFF_ROLES, type StaffRole } from '@/lib/admin/types';
 
 // Server-only Supabase client — service role bypasses RLS, so every handler
 // below MUST verify the caller is the admin before doing anything.
@@ -39,17 +40,23 @@ export async function POST(request: Request) {
   const { admin } = gate;
 
   const body = await request.json().catch(() => null) as
-    { name?: string; email?: string; phone?: string; password?: string } | null;
+    { name?: string; email?: string; phone?: string; password?: string; role?: string } | null;
   const name = body?.name?.trim() ?? '';
   const email = body?.email?.trim().toLowerCase() ?? '';
   const phone = body?.phone?.trim() ?? '';
   const password = body?.password ?? '';
+  const requestedRole = body?.role ?? '';
+  const role: StaffRole = STAFF_ROLES.includes(requestedRole as StaffRole)
+    ? (requestedRole as StaffRole) : 'telecaller';
 
   if (!name || !email || password.length < 6) {
     return NextResponse.json(
       { error: 'Name, email and a password of at least 6 characters are required.' },
       { status: 400 },
     );
+  }
+  if (role === 'admin') {
+    return NextResponse.json({ error: 'Cannot create another admin account from here.' }, { status: 400 });
   }
 
   const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -66,7 +73,7 @@ export async function POST(request: Request) {
     name,
     email,
     phone,
-    role: 'staff',
+    role,
     active: true,
     createdAt: new Date().toISOString().slice(0, 10),
   };

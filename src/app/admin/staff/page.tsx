@@ -2,17 +2,25 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Trash2, KeyRound, UserCog, Users, UserCheck, PhoneCall } from 'lucide-react';
+import { Plus, Trash2, KeyRound, UserCog, Users, UserCheck, PhoneCall, Download } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
-import { type Staff, followUpDueState, formatDate, formatINRCompact } from '@/lib/admin/types';
-import { Modal } from '../components';
+import {
+  type Staff, type StaffRole, STAFF_ROLES,
+  formatDate, formatINRCompact, labelize, computeSalesPerformance,
+} from '@/lib/admin/types';
+import { toCsv, downloadCsv } from '@/lib/admin/csv';
+import { Modal, StatusBadge } from '../components';
 import styles from '../admin.module.css';
 
+const ASSIGNABLE_ROLES = STAFF_ROLES.filter((r) => r !== 'admin');
+
 export default function StaffPage() {
-  const { data, staff, ready, addStaff, deleteStaff, resetStaffPassword, setStaffActive } = useAdmin();
+  const { data, staff, ready, addStaff, deleteStaff, resetStaffPassword, setStaffActive, setStaffRole } = useAdmin();
 
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const [form, setForm] = useState<{ name: string; email: string; phone: string; password: string; role: StaffRole }>({
+    name: '', email: '', phone: '', password: '', role: 'telecaller',
+  });
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -23,23 +31,8 @@ export default function StaffPage() {
   const [notice, setNotice] = useState('');
 
   const stats = useMemo(() => {
-    const map = new Map<string, { assigned: number; open: number; won: number; overdue: number; pipeline: number }>();
-    for (const m of staff) map.set(m.id, { assigned: 0, open: 0, won: 0, overdue: 0, pipeline: 0 });
-    let unassigned = 0;
-    for (const lead of data.leads) {
-      const key = lead.assignedTo ?? '';
-      if (!key) { unassigned++; continue; }
-      const s = map.get(key);
-      if (!s) continue;
-      s.assigned++;
-      if (lead.status === 'won') s.won++;
-      const isOpen = lead.status !== 'won' && lead.status !== 'lost';
-      if (isOpen) {
-        s.open++;
-        s.pipeline += lead.estimatedValue;
-        if (followUpDueState(lead.nextFollowUpDate) === 'overdue') s.overdue++;
-      }
-    }
+    const map = computeSalesPerformance(staff, data.leads);
+    const unassigned = data.leads.filter((l) => !l.assignedTo).length;
     return { map, unassigned };
   }, [data.leads, staff]);
 
@@ -56,8 +49,8 @@ export default function StaffPage() {
     setBusy(false);
     if (error) { setFormError(error); return; }
     setAddOpen(false);
-    setNotice(`Staff account created for ${form.name}. They can now sign in on the mobile app with ${form.email}.`);
-    setForm({ name: '', email: '', phone: '', password: '' });
+    setNotice(`Staff account created for ${form.name}. They can now sign in with ${form.email}.`);
+    setForm({ name: '', email: '', phone: '', password: '', role: 'telecaller' });
   };
 
   const handleDelete = async (member: Staff) => {
@@ -68,6 +61,16 @@ export default function StaffPage() {
     if (!window.confirm(msg)) return;
     const error = await deleteStaff(member.id);
     setNotice(error ? `Could not delete: ${error}` : `${member.name} removed.`);
+  };
+
+  const handleExport = () => {
+    const rows = members.map((m) => {
+      const s = stats.map.get(m.id) ?? { assigned: 0, open: 0, won: 0, overdue: 0, pipeline: 0 };
+      return [m.name, m.email, labelize(m.role), m.active ? 'Active' : 'Disabled', s.assigned, s.open, s.won, s.overdue, s.pipeline];
+    });
+    downloadCsv('shelfcure-staff.csv', toCsv(
+      ['Name', 'Email', 'Role', 'Status', 'Assigned', 'Open', 'Won', 'Overdue', 'Pipeline'], rows,
+    ));
   };
 
   const handlePassword = async (e: React.FormEvent) => {
@@ -91,13 +94,18 @@ export default function StaffPage() {
         <div>
           <h1 className={styles.pageTitle}>Staff</h1>
           <p className={styles.pageSub}>
-            Create logins for your team, assign leads, and track everyone&apos;s progress.
-            Staff sign in on the mobile app and see only their own leads.
+            Create logins for your team and assign a role. Each role sees only the sections
+            of this panel it needs — Telecallers also sign into the mobile app for their own leads.
           </p>
         </div>
-        <button type="button" className={styles.btnPrimary} onClick={() => { setFormError(''); setAddOpen(true); }}>
-          <Plus size={15} /> Add Staff
-        </button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className={styles.btnGhost} onClick={handleExport}>
+            <Download size={15} /> Export CSV
+          </button>
+          <button type="button" className={styles.btnPrimary} onClick={() => { setFormError(''); setAddOpen(true); }}>
+            <Plus size={15} /> Add Staff
+          </button>
+        </div>
       </div>
 
       {notice && (
@@ -160,9 +168,18 @@ export default function StaffPage() {
                     <span className={styles.cellSub}>{member.email}{member.phone ? ` · ${member.phone}` : ''}</span>
                   </td>
                   <td>
-                    <span className={isAdmin ? styles.badgePurple : styles.badgeCyan}>
-                      {isAdmin ? 'Admin' : 'Staff'}
-                    </span>
+                    {isAdmin ? (
+                      <StatusBadge status={member.role} />
+                    ) : (
+                      <select
+                        className={styles.select}
+                        style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+                        value={member.role}
+                        onChange={(e) => setStaffRole(member.id, e.target.value as StaffRole)}
+                      >
+                        {ASSIGNABLE_ROLES.map((r) => <option key={r} value={r}>{labelize(r)}</option>)}
+                      </select>
+                    )}
                   </td>
                   <td className={styles.cellMono}>{s.assigned}</td>
                   <td className={styles.cellMono}>{s.open}</td>
@@ -207,9 +224,9 @@ export default function StaffPage() {
 
       <div className={styles.loginHint} style={{ marginTop: 18 }}>
         <PhoneCall size={12} style={{ marginRight: 6, verticalAlign: -2 }} />
-        Staff members sign in on the <strong>ShelfCure Leads</strong> Android app with the email and
-        password you set here. They can only see and work leads assigned to them — assignment is
-        enforced by the database, not just the app.
+        Telecallers can also sign in on the <strong>ShelfCure Leads</strong> Android app with the
+        same email and password — they only see leads assigned to them there, enforced by the
+        database, not just the app.
       </div>
 
       {addOpen && (
@@ -236,6 +253,13 @@ export default function StaffPage() {
                 <label className={styles.formLabel}>Password * (min 6 chars)</label>
                 <input className={styles.input} type="text" required minLength={6} value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label className={styles.formLabel}>Role</label>
+                <select className={styles.select} value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })}>
+                  {ASSIGNABLE_ROLES.map((r) => <option key={r} value={r}>{labelize(r)}</option>)}
+                </select>
               </div>
             </div>
             <div className={styles.modalFooter}>

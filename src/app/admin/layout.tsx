@@ -6,32 +6,46 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, Users, Briefcase, FolderKanban, TrendingUp,
   Wallet, Settings, LogOut, Activity, AlertTriangle, UserCog,
-  Menu, X,
+  Menu, X, FileText, Receipt, ShieldAlert, ListChecks, Megaphone, Video, ClipboardList, Bug, BarChart3, LifeBuoy,
+  type LucideIcon,
 } from 'lucide-react';
-import { AdminProvider, logout, useAdmin, fetchMyProfile } from '@/lib/admin/store';
+import { AdminProvider, logout, useAdmin } from '@/lib/admin/store';
 import { supabase } from '@/lib/supabase/client';
+import { accessLevel, landingPathFor, moduleForPath, type Module } from '@/lib/admin/permissions';
 import styles from './admin.module.css';
 
-const NAV = [
+const NAV: { section: string; items: { href: string; label: string; icon: LucideIcon; module: Module }[] }[] = [
   { section: 'Overview', items: [
-    { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, module: 'dashboard' },
   ]},
   { section: 'Sales', items: [
-    { href: '/admin/leads', label: 'Leads', icon: Users },
-    { href: '/admin/clients', label: 'Clients', icon: Briefcase },
+    { href: '/admin/leads', label: 'Leads', icon: Users, module: 'leads' },
+    { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, module: 'campaigns' },
+    { href: '/admin/clients', label: 'Clients', icon: Briefcase, module: 'clients' },
   ]},
   { section: 'Delivery', items: [
-    { href: '/admin/projects', label: 'Projects', icon: FolderKanban },
+    { href: '/admin/projects', label: 'Projects', icon: FolderKanban, module: 'projects' },
+    { href: '/admin/my-tasks', label: 'My Tasks', icon: ListChecks, module: 'my-tasks' },
+    { href: '/admin/my-bugs', label: 'My Bugs', icon: Bug, module: 'my-bugs' },
+  ]},
+  { section: 'Engagement', items: [
+    { href: '/admin/meetings', label: 'Meetings', icon: Video, module: 'meetings' },
+    { href: '/admin/requirements', label: 'Requirements', icon: ClipboardList, module: 'requirements' },
+    { href: '/admin/bugs', label: 'Bugs', icon: Bug, module: 'bugs' },
+    { href: '/admin/tickets', label: 'Tickets', icon: LifeBuoy, module: 'tickets' },
   ]},
   { section: 'Finance', items: [
-    { href: '/admin/revenue', label: 'Revenue', icon: TrendingUp },
-    { href: '/admin/investments', label: 'Investments', icon: Wallet },
+    { href: '/admin/quotations', label: 'Quotations', icon: FileText, module: 'quotations' },
+    { href: '/admin/invoices', label: 'Invoices', icon: Receipt, module: 'invoices' },
+    { href: '/admin/revenue', label: 'Revenue', icon: TrendingUp, module: 'revenue' },
+    { href: '/admin/reports', label: 'Reports', icon: BarChart3, module: 'reports' },
+    { href: '/admin/investments', label: 'Investments', icon: Wallet, module: 'investments' },
   ]},
   { section: 'Team', items: [
-    { href: '/admin/staff', label: 'Staff', icon: UserCog },
+    { href: '/admin/staff', label: 'Staff', icon: UserCog, module: 'staff' },
   ]},
   { section: 'System', items: [
-    { href: '/admin/settings', label: 'Settings', icon: Settings },
+    { href: '/admin/settings', label: 'Settings', icon: Settings, module: 'settings' },
   ]},
 ];
 
@@ -53,11 +67,20 @@ function LoadErrorBanner() {
 type AuthState = 'loading' | 'authed' | 'anon';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminProvider>
+      <AdminLayoutInner>{children}</AdminLayoutInner>
+    </AdminProvider>
+  );
+}
+
+function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isLoginPage = pathname === '/admin/login';
   const [authState, setAuthState] = useState<AuthState>('loading');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { profile, ready } = useAdmin();
 
   useEffect(() => {
     // onAuthStateChange fires INITIAL_SESSION immediately, then tracks
@@ -72,21 +95,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!isLoginPage && authState === 'anon') {
       router.replace('/admin/login');
     }
-    // The web panel is admin-only: bounce signed-in staff back to login.
-    if (!isLoginPage && authState === 'authed') {
-      fetchMyProfile().then((profile) => {
-        if (profile && profile.role !== 'admin') {
-          logout().then(() => router.replace('/admin/login'));
-        }
-      });
+    // Any active role can use the web panel now; only a missing/disabled
+    // profile (loaded by AdminProvider) gets bounced back to login. Nav +
+    // page access are scoped per role by accessLevel() below.
+    if (!isLoginPage && authState === 'authed' && ready && (!profile || !profile.active)) {
+      logout().then(() => router.replace('/admin/login'));
     }
-  }, [isLoginPage, authState, router]);
+  }, [isLoginPage, authState, ready, profile, router]);
 
   if (isLoginPage) {
-    return <AdminProvider>{children}</AdminProvider>;
+    return <>{children}</>;
   }
 
-  if (authState !== 'authed') {
+  if (authState !== 'authed' || !ready || !profile) {
     return null;
   }
 
@@ -95,8 +116,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.replace('/admin/login');
   };
 
+  const visibleNav = NAV
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => accessLevel(profile.role, item.module) !== 'none'),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const currentModule = moduleForPath(pathname);
+  const hasPageAccess = accessLevel(profile.role, currentModule) !== 'none';
+
   return (
-    <AdminProvider>
       <div className={styles.shell}>
         <aside
           className={sidebarOpen ? styles.sidebar : `${styles.sidebar} ${styles.sidebarCollapsed}`}
@@ -109,7 +139,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </span>
           </Link>
 
-          {NAV.map((group) => (
+          {visibleNav.map((group) => (
             <React.Fragment key={group.section}>
               <div className={styles.navSection}>{group.section}</div>
               {group.items.map((item) => {
@@ -152,9 +182,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
 
           <LoadErrorBanner />
-          {children}
+          {hasPageAccess ? children : (
+            <div className={styles.card} style={{ textAlign: 'center', padding: 48 }}>
+              <ShieldAlert size={28} style={{ color: '#FF8FA3' }} />
+              <h2 style={{ marginTop: 14 }}>You don&apos;t have access to this page</h2>
+              <p style={{ color: 'var(--color-silver)', marginTop: 6 }}>
+                Your role (<strong>{profile.role}</strong>) doesn&apos;t include this section.
+              </p>
+              <Link href={landingPathFor(profile.role)} className={styles.btnPrimary} style={{ display: 'inline-flex', marginTop: 16 }}>
+                Go to your dashboard
+              </Link>
+            </div>
+          )}
         </main>
       </div>
-    </AdminProvider>
   );
 }

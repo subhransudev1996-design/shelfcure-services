@@ -173,3 +173,27 @@ export function csvToLeads(text: string, serviceInterest: string): CsvImportResu
 
   return { leads, unmappedHeaders, skippedRows };
 }
+
+// ─── CSV export ───────────────────────────────────────────────────────────────
+// Inverse of the parser above: quotes any field containing a comma, quote, or
+// newline, doubling embedded quotes (same RFC-4180 rules parseCSV assumes).
+
+export function toCsv(headers: string[], rows: (string | number)[][]): string {
+  const escape = (value: string | number): string => {
+    const s = String(value);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [headers, ...rows].map((row) => row.map(escape).join(','));
+  return lines.join('\r\n');
+}
+
+/** Browser-only — triggers a file download via Blob + anchor-click (same technique as the JSON backup export on /admin/settings). */
+export function downloadCsv(filename: string, csvContent: string): void {
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}

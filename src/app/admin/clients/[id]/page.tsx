@@ -4,7 +4,7 @@ import React, { use, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Pencil, Trash2, Mail, Phone, MapPin, ArrowUpRight, FolderKanban,
+  ArrowLeft, Pencil, Trash2, Mail, Phone, MapPin, ArrowUpRight, FolderKanban, KeyRound, UserPlus, ShieldOff,
 } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
 import {
@@ -19,11 +19,24 @@ type ClientForm = Omit<Client, 'id' | 'createdAt'>;
 export default function ClientViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { data, ready, updateClient, deleteClient } = useAdmin();
+  const {
+    data, ready, updateClient, deleteClient,
+    clientUsers, inviteClientUser, resetClientUserPassword, revokeClientUser,
+  } = useAdmin();
   const [editOpen, setEditOpen] = useState(false);
   const [form, setForm] = useState<ClientForm | null>(null);
 
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteForm, setInviteForm] = useState({ email: '', password: '' });
+  const [inviteError, setInviteError] = useState('');
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pwValue, setPwValue] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+
   const client = data.clients.find((c) => c.id === id);
+  const portalLogin = clientUsers.find((cu) => cu.clientId === id);
 
   const projects = useMemo(
     () => data.projects.filter((p) => p.clientId === id),
@@ -90,6 +103,43 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
     }
   };
 
+  const openInvite = () => {
+    setInviteForm({ email: client.email, password: '' });
+    setInviteError('');
+    setInviteOpen(true);
+  };
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setInviteError('');
+    const error = await inviteClientUser({ clientId: client.id, ...inviteForm });
+    setBusy(false);
+    if (error) { setInviteError(error); return; }
+    setInviteOpen(false);
+    setNotice(`Portal login created. Share these credentials with ${client.name}: ${inviteForm.email}`);
+  };
+
+  const handlePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!portalLogin) return;
+    setBusy(true);
+    setPwError('');
+    const error = await resetClientUserPassword(portalLogin.id, pwValue);
+    setBusy(false);
+    if (error) { setPwError(error); return; }
+    setPwOpen(false);
+    setPwValue('');
+    setNotice('Portal password updated.');
+  };
+
+  const handleRevoke = async () => {
+    if (!portalLogin) return;
+    if (!window.confirm(`Revoke ${client.name}'s portal access? They will no longer be able to sign in.`)) return;
+    const error = await revokeClientUser(portalLogin.id);
+    setNotice(error ? `Could not revoke: ${error}` : 'Portal access revoked.');
+  };
+
   return (
     <>
       <Link href="/admin/clients" className={styles.backLink}><ArrowLeft size={14} /> Back to clients</Link>
@@ -111,6 +161,10 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
           </button>
         </div>
       </div>
+
+      {notice && (
+        <div className={styles.loginHint} style={{ marginTop: 0, marginBottom: 16 }}>{notice}</div>
+      )}
 
       <div className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
@@ -164,6 +218,41 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
             ? <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)', whiteSpace: 'pre-wrap' }}>{client.notes}</p>
             : <div className={styles.emptyState}>No notes yet.</div>}
         </div>
+      </div>
+
+      <div className={`${styles.card} ${styles.sectionGap}`}>
+        <div className={styles.cardTitle}>Portal Access</div>
+        {!portalLogin ? (
+          <>
+            <p style={{ fontSize: '0.85rem', color: 'var(--color-silver)', marginBottom: 12 }}>
+              This client doesn&apos;t have a /portal login yet.
+            </p>
+            <button type="button" className={styles.btnPrimary} onClick={openInvite}>
+              <UserPlus size={14} /> Invite to Portal
+            </button>
+          </>
+        ) : (
+          <div className={styles.statRow}>
+            <div style={{ minWidth: 0 }}>
+              <span className={styles.cellMain}>{portalLogin.email}</span>
+              <span className={styles.cellSub}>
+                <span className={portalLogin.active ? styles.badgeGreen : styles.badgeGray}>
+                  {portalLogin.active ? 'Active' : 'Disabled'}
+                </span>
+                {' '}· Since {formatDate(portalLogin.createdAt)}
+              </span>
+            </div>
+            <div className={styles.actionsCell}>
+              <button type="button" className={styles.btnIcon} title="Reset password"
+                onClick={() => { setPwOpen(true); setPwValue(''); setPwError(''); }}>
+                <KeyRound size={15} />
+              </button>
+              <button type="button" className={styles.btnIconDanger} title="Revoke portal access" onClick={handleRevoke}>
+                <ShieldOff size={15} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={`${styles.card} ${styles.sectionGap}`} style={{ padding: 0 }}>
@@ -294,6 +383,51 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
             <div className={styles.modalFooter}>
               <button type="button" className={styles.btnGhost} onClick={() => setEditOpen(false)}>Cancel</button>
               <button type="submit" className={styles.btnPrimary}>Save Changes</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {inviteOpen && (
+        <Modal title="Invite to Portal" onClose={() => setInviteOpen(false)}>
+          <form onSubmit={handleInvite}>
+            {inviteError && <div className={styles.loginError}>{inviteError}</div>}
+            <div className={styles.formGrid}>
+              <div className={styles.formFieldFull}>
+                <label className={styles.formLabel}>Login Email *</label>
+                <input className={styles.input} type="email" required value={inviteForm.email}
+                  onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })} />
+              </div>
+              <div className={styles.formFieldFull}>
+                <label className={styles.formLabel}>Password * (min 6 chars)</label>
+                <input className={styles.input} type="text" required minLength={6} value={inviteForm.password}
+                  onChange={(e) => setInviteForm({ ...inviteForm, password: e.target.value })} />
+              </div>
+            </div>
+            <div className={styles.modalFooter}>
+              <button type="button" className={styles.btnGhost} onClick={() => setInviteOpen(false)}>Cancel</button>
+              <button type="submit" className={styles.btnPrimary} disabled={busy}>
+                {busy ? 'Creating…' : 'Create Login'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {pwOpen && (
+        <Modal title="Reset Portal Password" onClose={() => setPwOpen(false)}>
+          <form onSubmit={handlePassword}>
+            {pwError && <div className={styles.loginError}>{pwError}</div>}
+            <div className={styles.formField}>
+              <label className={styles.formLabel}>New Password (min 6 chars)</label>
+              <input className={styles.input} type="text" required minLength={6} value={pwValue}
+                onChange={(e) => setPwValue(e.target.value)} autoFocus />
+            </div>
+            <div className={styles.modalFooter}>
+              <button type="button" className={styles.btnGhost} onClick={() => setPwOpen(false)}>Cancel</button>
+              <button type="submit" className={styles.btnPrimary} disabled={busy}>
+                {busy ? 'Saving…' : 'Set Password'}
+              </button>
             </div>
           </form>
         </Modal>

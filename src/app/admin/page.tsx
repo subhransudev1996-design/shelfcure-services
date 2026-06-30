@@ -3,26 +3,15 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import {
-  TrendingUp, Wallet, PiggyBank, Users, FolderKanban, Timer, ArrowUpRight, PhoneCall,
+  TrendingUp, Wallet, PiggyBank, Users, FolderKanban, Timer, ArrowUpRight, PhoneCall, Megaphone, RefreshCw,
 } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
-import { formatINRCompact, formatDate, followUpDueState } from '@/lib/admin/types';
+import {
+  formatINRCompact, formatDate, followUpDueState, amcRenewalDueState, computeProgress, computeCampaignMetrics,
+  monthlyPnL,
+} from '@/lib/admin/types';
 import { StatusBadge } from './components';
 import styles from './admin.module.css';
-
-/** Last n months as 'YYYY-MM' keys with short labels, ending this month. */
-function lastMonths(n: number): { key: string; label: string }[] {
-  const out: { key: string; label: string }[] = [];
-  const now = new Date();
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    out.push({
-      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-      label: d.toLocaleDateString('en-IN', { month: 'short' }),
-    });
-  }
-  return out;
-}
 
 export default function AdminDashboard() {
   const { data, ready } = useAdmin();
@@ -45,25 +34,26 @@ export default function AdminDashboard() {
     const dueStates = openLeads.map((l) => followUpDueState(l.nextFollowUpDate));
     const followUpsOverdue = dueStates.filter((s) => s === 'overdue').length;
     const followUpsToday = dueStates.filter((s) => s === 'today').length;
+    const today = new Date().toISOString().slice(0, 10);
+    const amcDue = data.projects.filter((p) => {
+      const state = amcRenewalDueState(p.amcRenewalDate);
+      if (state === 'overdue' || state === 'today') return true;
+      if (state !== 'upcoming') return false;
+      const days = Math.round((new Date(p.amcRenewalDate).getTime() - new Date(today).getTime()) / 86_400_000);
+      return days <= 30;
+    });
+    const amcOverdue = amcDue.filter((p) => amcRenewalDueState(p.amcRenewalDate) === 'overdue').length;
     return {
       totalRevenue, outstanding, totalInvested, netProfit,
       openLeads: openLeads.length, pipelineValue,
       activeProjects: activeProjects.length, winRate,
       followUpsOverdue, followUpsToday,
+      amcDue: amcDue.length, amcOverdue,
     };
   }, [data]);
 
   const months = useMemo(() => {
-    const keys = lastMonths(6);
-    const rows = keys.map(({ key, label }) => {
-      const revenue = data.payments
-        .filter((p) => p.status === 'paid' && p.date.startsWith(key))
-        .reduce((s, p) => s + p.amount, 0);
-      const invested = data.investments
-        .filter((i) => i.date.startsWith(key))
-        .reduce((s, i) => s + i.amount, 0);
-      return { label, revenue, invested };
-    });
+    const rows = monthlyPnL(data, 6);
     const max = Math.max(1, ...rows.flatMap((r) => [r.revenue, r.invested]));
     return { rows, max };
   }, [data]);
@@ -77,7 +67,8 @@ export default function AdminDashboard() {
         const invested = data.investments
           .filter((i) => i.projectId === proj.id)
           .reduce((s, i) => s + i.amount, 0);
-        return { proj, received, invested, profit: received - invested };
+        const progress = computeProgress(data.tasks.filter((t) => t.projectId === proj.id)) ?? proj.progress;
+        return { proj, received, invested, profit: received - invested, progress };
       })
       .sort((a, b) => b.profit - a.profit)
       .slice(0, 5);
@@ -90,6 +81,16 @@ export default function AdminDashboard() {
       .slice(0, 5),
     [data],
   );
+
+  const topCampaigns = useMemo(() => {
+    const rows = data.campaigns
+      .map((c) => ({ campaign: c, metrics: computeCampaignMetrics(c.id, data) }))
+      .filter((r) => r.metrics.roas !== null)
+      .sort((a, b) => (b.metrics.roas ?? 0) - (a.metrics.roas ?? 0))
+      .slice(0, 5);
+    const max = Math.max(1, ...rows.map((r) => r.metrics.roas ?? 0));
+    return { rows, max };
+  }, [data]);
 
   if (!ready) return null;
 
@@ -137,6 +138,15 @@ export default function AdminDashboard() {
               {stats.followUpsOverdue + stats.followUpsToday}
             </div>
             <div className={styles.kpiHint}>{stats.followUpsOverdue} overdue · {stats.followUpsToday} today</div>
+          </div>
+        </Link>
+        <Link href="/admin/projects" style={{ textDecoration: 'none' }}>
+          <div className={styles.kpiCard}>
+            <div className={styles.kpiLabel}><RefreshCw size={13} /> AMC Renewals Due</div>
+            <div className={`${styles.kpiValue} ${stats.amcOverdue > 0 ? styles.kpiNegative : ''}`}>
+              {stats.amcDue}
+            </div>
+            <div className={styles.kpiHint}>{stats.amcOverdue} overdue · within 30 days</div>
           </div>
         </Link>
       </div>
@@ -191,6 +201,33 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      {topCampaigns.rows.length > 0 && (
+        <div className={`${styles.card} ${styles.sectionGap}`}>
+          <div className={styles.cardTitle}>
+            <span><Megaphone size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Top Campaigns by ROAS</span>
+            <Link href="/admin/campaigns" className={styles.btnGhost} style={{ padding: '6px 12px' }}>
+              All campaigns <ArrowUpRight size={13} />
+            </Link>
+          </div>
+          {topCampaigns.rows.map(({ campaign, metrics }) => (
+            <div className={styles.breakdownRow} key={campaign.id}>
+              <span className={styles.breakdownLabel}>
+                <Link href={`/admin/leads?campaign=${campaign.id}`} className={styles.rowLink}>
+                  {campaign.name}
+                </Link>
+              </span>
+              <div className={styles.progressTrack}>
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${((metrics.roas ?? 0) / topCampaigns.max) * 100}%` }}
+                />
+              </div>
+              <span className={styles.breakdownValue}>{metrics.roas}x</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className={styles.card}>
         <div className={styles.cardTitle}>
           <span><Timer size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Project Profitability</span>
@@ -211,7 +248,7 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody>
-              {projectProfit.map(({ proj, received, invested, profit }) => (
+              {projectProfit.map(({ proj, received, invested, profit, progress }) => (
                 <tr key={proj.id}>
                   <td>
                     <Link href={`/admin/projects/${proj.id}`} className={styles.rowLink}>
@@ -227,7 +264,7 @@ export default function AdminDashboard() {
                   </td>
                   <td>
                     <div className={styles.progressTrack}>
-                      <div className={styles.progressFill} style={{ width: `${proj.progress}%` }} />
+                      <div className={styles.progressFill} style={{ width: `${progress}%` }} />
                     </div>
                   </td>
                 </tr>

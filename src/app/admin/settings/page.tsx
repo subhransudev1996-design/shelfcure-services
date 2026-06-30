@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Download, Upload, RotateCcw, Database } from 'lucide-react';
+import { Download, Upload, RotateCcw, Database, Bell } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
+import { supabase } from '@/lib/supabase/client';
 import type { AdminData } from '@/lib/admin/types';
 import styles from '../admin.module.css';
 
@@ -10,6 +11,26 @@ export default function SettingsPage() {
   const { data, ready, replaceAll, resetToSeed } = useAdmin();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
+  const [sendingTest, setSendingTest] = useState(false);
+
+  const handleSendTestDigest = async () => {
+    setSendingTest(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) { setMessage('Not signed in.'); return; }
+      const res = await fetch('/api/admin/notifications/test', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json().catch(() => ({})) as { ok?: boolean; sentTo?: string; error?: string };
+      setMessage(res.ok ? `Test digest sent to ${json.sentTo}.` : `Failed to send: ${json.error ?? 'unknown error'}`);
+    } catch {
+      setMessage('Network error — could not reach the server.');
+    } finally {
+      setSendingTest(false);
+    }
+  };
 
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -29,7 +50,7 @@ export default function SettingsPage() {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text) as AdminData;
-      const keys: (keyof AdminData)[] = ['leads', 'clients', 'projects', 'payments', 'investments'];
+      const keys: (keyof AdminData)[] = ['leads', 'clients', 'projects', 'payments', 'investments', 'quotations', 'invoices'];
       if (!keys.every((k) => Array.isArray(parsed[k]))) {
         throw new Error('Missing expected collections');
       }
@@ -56,6 +77,8 @@ export default function SettingsPage() {
     ['Projects', data.projects.length],
     ['Payments', data.payments.length],
     ['Investments', data.investments.length],
+    ['Quotations', data.quotations.length],
+    ['Invoices', data.invoices.length],
   ] as const;
 
   return (
@@ -109,6 +132,21 @@ export default function SettingsPage() {
             </button>
           </div>
         </div>
+      </div>
+
+      <div className={`${styles.card} ${styles.sectionGap}`}>
+        <div className={styles.cardTitle}><span><Bell size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Notifications</span></div>
+        <p style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--color-silver)', marginBottom: 16 }}>
+          A daily email (follow-ups due, overdue payments, AMC renewals due) goes out to all active admins, plus a
+          weekly business summary every Monday. This runs from <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>/api/cron/daily</code>,
+          triggered by Vercel Cron (see <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>vercel.json</code>) or any external
+          scheduler — it won&apos;t actually send anything until <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>RESEND_API_KEY</code>,{' '}
+          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>EMAIL_FROM</code>, and{' '}
+          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>CRON_SECRET</code> are set in your environment.
+        </p>
+        <button type="button" className={styles.btnGhost} disabled={sendingTest} onClick={handleSendTestDigest}>
+          <Bell size={15} /> {sendingTest ? 'Sending…' : 'Send Test Digest Now'}
+        </button>
       </div>
     </>
   );

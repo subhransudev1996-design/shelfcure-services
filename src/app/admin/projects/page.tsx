@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Pencil, Trash2, ArrowUpRight } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, ArrowUpRight, Download } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
 import {
   type Project, type ProjectStatus, PROJECT_STATUSES, SERVICE_LINES,
-  labelize, formatINRCompact, formatDate,
+  labelize, formatINRCompact, formatDate, computeProgress,
 } from '@/lib/admin/types';
+import { toCsv, downloadCsv } from '@/lib/admin/csv';
 import { Modal, StatusBadge } from '../components';
 import styles from '../admin.module.css';
 
@@ -15,7 +16,7 @@ type ProjectForm = Omit<Project, 'id' | 'createdAt'>;
 
 const EMPTY_FORM: ProjectForm = {
   name: '', clientId: '', service: SERVICE_LINES[0], status: 'planning',
-  budget: 0, progress: 0, startDate: '', endDate: '', description: '',
+  budget: 0, progress: 0, startDate: '', endDate: '', description: '', amcRenewalDate: '',
 };
 
 export default function ProjectsPage() {
@@ -53,6 +54,22 @@ export default function ProjectsPage() {
     return map;
   }, [data]);
 
+  const progressFor = (project: Project) =>
+    computeProgress(data.tasks.filter((t) => t.projectId === project.id)) ?? project.progress;
+
+  const handleExport = () => {
+    const rows = projects.map((p) => {
+      const f = finance.get(p.id) ?? { received: 0, invested: 0 };
+      return [
+        p.name, clientName(p.clientId), p.service, labelize(p.status),
+        p.budget, f.received, f.invested, f.received - f.invested, progressFor(p),
+      ];
+    });
+    downloadCsv('shelfcure-projects.csv', toCsv(
+      ['Project', 'Client', 'Service', 'Status', 'Budget', 'Received', 'Invested', 'Profit', 'Progress %'], rows,
+    ));
+  };
+
   const openAdd = () => {
     setEditingId(null);
     setForm({ ...EMPTY_FORM, clientId: data.clients[0]?.id ?? '' });
@@ -64,6 +81,7 @@ export default function ProjectsPage() {
       name: project.name, clientId: project.clientId, service: project.service,
       status: project.status, budget: project.budget, progress: project.progress,
       startDate: project.startDate, endDate: project.endDate, description: project.description,
+      amcRenewalDate: project.amcRenewalDate,
     });
     setModalOpen(true);
   };
@@ -90,9 +108,14 @@ export default function ProjectsPage() {
           <h1 className={styles.pageTitle}>Projects</h1>
           <p className={styles.pageSub}>{projects.length} project{projects.length === 1 ? '' : 's'} · click a row for project-wise finance.</p>
         </div>
-        <button type="button" className={styles.btnPrimary} onClick={openAdd}>
-          <Plus size={15} /> Add Project
-        </button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className={styles.btnGhost} onClick={handleExport}>
+            <Download size={15} /> Export CSV
+          </button>
+          <button type="button" className={styles.btnPrimary} onClick={openAdd}>
+            <Plus size={15} /> Add Project
+          </button>
+        </div>
       </div>
 
       <div className={styles.toolbar}>
@@ -138,6 +161,7 @@ export default function ProjectsPage() {
             {projects.map((project) => {
               const f = finance.get(project.id) ?? { received: 0, invested: 0 };
               const profit = f.received - f.invested;
+              const progress = progressFor(project);
               return (
                 <tr key={project.id}>
                   <td>
@@ -155,9 +179,9 @@ export default function ProjectsPage() {
                   </td>
                   <td>
                     <div className={styles.progressTrack}>
-                      <div className={styles.progressFill} style={{ width: `${project.progress}%` }} />
+                      <div className={styles.progressFill} style={{ width: `${progress}%` }} />
                     </div>
-                    <span className={styles.cellSub}>{project.progress}%</span>
+                    <span className={styles.cellSub}>{progress}%</span>
                   </td>
                   <td><StatusBadge status={project.status} /></td>
                   <td className={styles.cellMono} style={{ fontSize: '0.75rem' }}>
@@ -214,6 +238,7 @@ export default function ProjectsPage() {
                 <label className={styles.formLabel}>Progress (%)</label>
                 <input className={styles.input} type="number" min={0} max={100} value={form.progress}
                   onChange={(e) => setForm({ ...form, progress: Math.min(100, Math.max(0, Number(e.target.value))) })} />
+                <span className={styles.cellSub}>Used only until this project has tasks — then it&apos;s derived automatically.</span>
               </div>
               <div className={styles.formField}>
                 <label className={styles.formLabel}>Start Date</label>
@@ -224,6 +249,12 @@ export default function ProjectsPage() {
                 <label className={styles.formLabel}>End Date</label>
                 <input className={styles.input} type="date" value={form.endDate}
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label className={styles.formLabel}>AMC Renewal Date</label>
+                <input className={styles.input} type="date" value={form.amcRenewalDate}
+                  onChange={(e) => setForm({ ...form, amcRenewalDate: e.target.value })} />
+                <span className={styles.cellSub}>Optional — leave blank if there&apos;s no maintenance contract.</span>
               </div>
               <div className={styles.formField}>
                 <label className={styles.formLabel}>Status</label>

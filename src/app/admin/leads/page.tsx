@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Pencil, Trash2, UserCheck, PhoneCall, Upload, Eye } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Plus, Search, Pencil, Trash2, UserCheck, PhoneCall, Upload, Download, Eye } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
 import {
   type Lead, type LeadStatus,
   LEAD_STATUSES, SERVICE_LINES,
   labelize, formatINRCompact, formatDate, followUpDueState,
 } from '@/lib/admin/types';
-import { csvToLeads, type CsvImportResult } from '@/lib/admin/csv';
+import { csvToLeads, toCsv, downloadCsv, type CsvImportResult } from '@/lib/admin/csv';
 import { Modal, StatusBadge } from '../components';
 import { LeadFormModal, FollowUpModal } from './modals';
 import styles from '../admin.module.css';
@@ -49,11 +50,21 @@ function FollowUpCell({ lead }: { lead: Lead }) {
 }
 
 export default function LeadsPage() {
+  return (
+    <Suspense fallback={null}>
+      <LeadsPageInner />
+    </Suspense>
+  );
+}
+
+function LeadsPageInner() {
   const { data, staff, ready, addLeads, deleteLead, convertLead } = useAdmin();
+  const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | LeadStatus>('all');
   const [followUpFilter, setFollowUpFilter] = useState<FollowUpFilter>('all');
   const [staffFilter, setStaffFilter] = useState('all'); // 'all' | 'unassigned' | staff id
+  const [campaignFilter, setCampaignFilter] = useState(searchParams.get('campaign') ?? 'all'); // 'all' | campaign id
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
@@ -67,6 +78,7 @@ export default function LeadsPage() {
   const [importSummary, setImportSummary] = useState('');
 
   const staffName = (id?: string) => staff.find((s) => s.id === id)?.name ?? '';
+  const campaignName = (id?: string) => data.campaigns.find((c) => c.id === id)?.name ?? '';
 
   const leads = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -75,6 +87,7 @@ export default function LeadsPage() {
         if (statusFilter !== 'all' && l.status !== statusFilter) return false;
         if (staffFilter === 'unassigned' && (l.assignedTo ?? '') !== '') return false;
         if (staffFilter !== 'all' && staffFilter !== 'unassigned' && l.assignedTo !== staffFilter) return false;
+        if (campaignFilter !== 'all' && l.campaignId !== campaignFilter) return false;
         if (followUpFilter !== 'all') {
           if (!isOpen(l)) return false;
           if (followUpDueState(l.nextFollowUpDate) !== followUpFilter) return false;
@@ -88,7 +101,7 @@ export default function LeadsPage() {
         if (r !== 0) return r;
         return b.updatedAt.localeCompare(a.updatedAt);
       });
-  }, [data.leads, search, statusFilter, followUpFilter, staffFilter]);
+  }, [data.leads, search, statusFilter, followUpFilter, staffFilter, campaignFilter]);
 
   const stats = useMemo(() => {
     const open = data.leads.filter(isOpen);
@@ -109,6 +122,16 @@ export default function LeadsPage() {
     if (window.confirm(`Convert "${lead.name || lead.company}" into a client? The lead will be marked as won.`)) {
       convertLead(lead.id);
     }
+  };
+
+  const handleExport = () => {
+    const rows = leads.map((l) => [
+      l.company, l.name, l.phone, l.email, l.serviceInterest, labelize(l.status),
+      l.assignedTo ? staffName(l.assignedTo) : 'Unassigned', l.estimatedValue, l.nextFollowUpDate,
+    ]);
+    downloadCsv('shelfcure-leads.csv', toCsv(
+      ['Company', 'Name', 'Phone', 'Email', 'Interest', 'Status', 'Assigned To', 'Est. Value', 'Next Follow-up'], rows,
+    ));
   };
 
   // ── CSV import ──────────────────────────────────────────────────────────
@@ -164,6 +187,9 @@ export default function LeadsPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className={styles.btnGhost} onClick={handleExport}>
+            <Download size={15} /> Export CSV
+          </button>
           <button type="button" className={styles.btnGhost} onClick={() => fileInputRef.current?.click()}>
             <Upload size={15} /> Import CSV
           </button>
@@ -224,6 +250,15 @@ export default function LeadsPage() {
           <option value="unassigned">Unassigned</option>
           {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
+        <select
+          className={styles.select}
+          style={{ width: 'auto', maxWidth: 190 }}
+          value={campaignFilter}
+          onChange={(e) => setCampaignFilter(e.target.value)}
+        >
+          <option value="all">All campaigns</option>
+          {data.campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
       </div>
 
       <div className={styles.tableWrap}>
@@ -253,6 +288,9 @@ export default function LeadsPage() {
                       {lead.name ? `${lead.company} · ` : ''}
                       {lead.city ? `${lead.city} · ` : ''}
                       {labelize(lead.source)}
+                      {lead.campaignId && campaignName(lead.campaignId)
+                        ? <> · {campaignName(lead.campaignId)}</>
+                        : ''}
                       {lead.assignedTo && staffName(lead.assignedTo)
                         ? <> · <span style={{ color: 'var(--color-cyan)' }}>{staffName(lead.assignedTo)}</span></>
                         : ''}

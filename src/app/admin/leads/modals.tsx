@@ -18,7 +18,7 @@ export const EMPTY_LEAD_FORM: LeadForm = {
   name: '', company: '', email: '', phone: '',
   source: 'website', status: 'new', estimatedValue: 0,
   serviceInterest: SERVICE_LINES[0], notes: '', nextFollowUpDate: '',
-  assignedTo: '',
+  assignedTo: '', campaignId: '',
   address: '', city: '', district: '', state: '', pincode: '',
   altPhone: '', whatsapp: '',
   facebookUrl: '', instagramUrl: '', linkedinUrl: '', youtubeUrl: '',
@@ -78,6 +78,7 @@ export function leadToForm(lead: Lead): LeadForm {
     serviceInterest: lead.serviceInterest, notes: lead.notes,
     nextFollowUpDate: lead.nextFollowUpDate ?? '',
     assignedTo: lead.assignedTo ?? '',
+    campaignId: lead.campaignId ?? '',
     address: lead.address ?? '', city: lead.city ?? '', district: lead.district ?? '',
     state: lead.state ?? '', pincode: lead.pincode ?? '',
     altPhone: lead.altPhone ?? '', whatsapp: lead.whatsapp ?? '',
@@ -93,7 +94,7 @@ export function leadToForm(lead: Lead): LeadForm {
 // ─── Add / edit lead modal ───────────────────────────────────────────────────
 
 export function LeadFormModal({ lead, onClose }: { lead: Lead | null; onClose: () => void }) {
-  const { addLead, updateLead, staff } = useAdmin();
+  const { addLead, updateLead, staff, data } = useAdmin();
   const [form, setForm] = useState<LeadForm>(lead ? leadToForm(lead) : EMPTY_LEAD_FORM);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -162,10 +163,19 @@ export function LeadFormModal({ lead, onClose }: { lead: Lead | null; onClose: (
             <label className={styles.formLabel}>Assigned To</label>
             <select className={styles.select} value={form.assignedTo ?? ''}
               onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}>
-              <option value="">Unassigned</option>
+              <option value="">Auto-assign</option>
               {staff.filter((s) => s.active).map((s) => (
                 <option key={s.id} value={s.id}>{s.name}{s.role === 'admin' ? ' (Admin)' : ''}</option>
               ))}
+            </select>
+            <span className={styles.cellSub}>Leave as Auto-assign to give it to the least-loaded telecaller.</span>
+          </div>
+          <div className={styles.formField}>
+            <label className={styles.formLabel}>Campaign</label>
+            <select className={styles.select} value={form.campaignId ?? ''}
+              onChange={(e) => setForm({ ...form, campaignId: e.target.value })}>
+              <option value="">No campaign</option>
+              {data.campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className={styles.formFieldFull}>

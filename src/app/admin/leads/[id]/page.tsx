@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft, Pencil, Trash2, UserCheck, PhoneCall, Mail, Phone,
-  MessageCircle, CalendarClock, ExternalLink,
+  MessageCircle, CalendarClock, ExternalLink, Video, FileText, Plus, ArrowUpRight, Sparkles,
 } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
+import { supabase } from '@/lib/supabase/client';
 import {
   labelize, formatINRCompact, formatDate, followUpDueState,
 } from '@/lib/admin/types';
@@ -38,6 +39,9 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
   const { data, staff, ready, deleteLead, convertLead, updateLead } = useAdmin();
   const [editOpen, setEditOpen] = useState(false);
   const [fuOpen, setFuOpen] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
 
   const lead = data.leads.find((l) => l.id === id);
 
@@ -71,8 +75,43 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
     }
   };
 
+  const handleSuggest = async () => {
+    setAiLoading(true);
+    setAiError('');
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) { setAiError('Not signed in.'); return; }
+      const res = await fetch('/api/admin/ai/follow-up-suggestion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          lead: {
+            name: lead.name, company: lead.company, status: lead.status, source: lead.source,
+            serviceInterest: lead.serviceInterest, estimatedValue: lead.estimatedValue,
+            notes: lead.notes, followUps: lead.followUps ?? [],
+          },
+        }),
+      });
+      const json = await res.json().catch(() => ({})) as { suggestion?: string; error?: string };
+      if (!res.ok) { setAiError(json.error ?? 'Request failed'); return; }
+      setAiSuggestion(json.suggestion ?? '');
+    } catch {
+      setAiError('Network error — could not reach the server.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const locationLine = [lead.address, lead.city, lead.district, lead.state, lead.pincode]
     .filter(Boolean).join(', ');
+
+  const leadMeetings = [...data.meetings]
+    .filter((m) => m.leadId === lead.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const leadRequirements = [...data.requirements]
+    .filter((r) => r.leadId === lead.id)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   return (
     <>
@@ -224,6 +263,61 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
               </div>
               <StatusBadge status={f.outcome} />
             </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={`${styles.card} ${styles.sectionGap}`}>
+        <div className={styles.cardTitle}>
+          <span><Sparkles size={15} style={{ marginRight: 7, verticalAlign: -2 }} />AI Suggestion</span>
+          <button type="button" className={styles.btnGhost} style={{ padding: '6px 12px' }} onClick={handleSuggest} disabled={aiLoading}>
+            <Sparkles size={13} /> {aiLoading ? 'Thinking…' : aiSuggestion ? 'Regenerate' : 'Suggest Next Step'}
+          </button>
+        </div>
+        {aiError && <div className={styles.loginError}>{aiError}</div>}
+        {!aiError && !aiSuggestion && !aiLoading && (
+          <div className={styles.emptyState}>Ask Gemini to suggest the next move on this lead based on its history.</div>
+        )}
+        {aiSuggestion && (
+          <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)', whiteSpace: 'pre-wrap' }}>{aiSuggestion}</p>
+        )}
+      </div>
+
+      <div className={styles.grid2}>
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>
+            <span><Video size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Meetings</span>
+            <Link href={`/admin/meetings?lead=${lead.id}`} className={styles.btnGhost} style={{ padding: '6px 12px' }}>
+              <Plus size={13} /> Log
+            </Link>
+          </div>
+          {leadMeetings.length === 0 && <div className={styles.emptyState}>No meetings logged yet.</div>}
+          {leadMeetings.map((m) => (
+            <div className={styles.statRow} key={m.id}>
+              <div style={{ minWidth: 0 }}>
+                <span className={styles.cellMain}>{m.title}</span>
+                <span className={styles.cellSub}>{formatDate(m.date)} · {labelize(m.mode)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>
+            <span><FileText size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Requirements</span>
+            <Link href={`/admin/requirements?lead=${lead.id}`} className={styles.btnGhost} style={{ padding: '6px 12px' }}>
+              <Plus size={13} /> Add
+            </Link>
+          </div>
+          {leadRequirements.length === 0 && <div className={styles.emptyState}>No requirement docs yet.</div>}
+          {leadRequirements.map((r) => (
+            <Link href={`/admin/requirements/${r.id}`} className={styles.statRow} key={r.id} style={{ textDecoration: 'none' }}>
+              <div style={{ minWidth: 0 }}>
+                <span className={styles.cellMain}>{r.title} <ArrowUpRight size={11} style={{ verticalAlign: -1, opacity: 0.5 }} /></span>
+                <span className={styles.cellSub}>v{r.versionNumber}</span>
+              </div>
+              <StatusBadge status={r.status} />
+            </Link>
           ))}
         </div>
       </div>
