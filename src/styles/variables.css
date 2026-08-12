@@ -1,32 +1,13 @@
-:root {
-  /* Color Palette - Base */
-  --color-black: #050816;
-  --color-navy: #081120;
-  --color-dark-blue: #0D1B2A;
-  
-  /* Color Palette - Neon Accents */
-  --color-neon-green: #00FFB2;
-  --color-cyan: #00D9FF;
-  --color-electric-blue: #3B82F6;
-  --color-purple: #7C3AED;
-  
-  /* Color Palette - Luxury Accents */
-  --color-silver: #CBD5E1;
-  --color-glass-white: rgba(255, 255, 255, 0.03);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
-  --color-glass-border-active: rgba(0, 217, 255, 0.3);
-  
-  /* Background gradients */
-  --bg-gradient-radial: radial-gradient(circle at center, var(--color-navy) 0%, var(--color-black) 100%);
-  
-  /* Glow Effects */
-  --glow-green: 0 0 20px rgba(0, 255, 178, 0.4);
-  --glow-cyan: 0 0 25px rgba(0, 217, 255, 0.5);
-  --glow-blue: 0 0 20px rgba(59, 130, 246, 0.4);
-  --glow-purple: 0 0 20px rgba(124, 58, 237, 0.4);
-  --glow-glass: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 32px 0 rgba(0, 0, 0, 0.57);
+/* ─── Cognera design tokens ─────────────────────────────────────────────────
+   The marketing site has been removed; this deployment is the admin panel,
+   the client portal and the token-gated quote/requirement pages. The Cognera
+   tokens therefore live at :root rather than being scoped to the panel.
 
-  /* Font Families */
+   The accent rule: --accent is used for ONE thing per screen, the single most
+   important element. Everything else takes a surface or a semantic colour. */
+
+:root {
+  /* Typography */
   --font-headings: var(--font-plus-jakarta-sans), sans-serif;
   --font-body: var(--font-plus-jakarta-sans), sans-serif;
   --font-mono: var(--font-space-grotesk), monospace;
@@ -36,43 +17,60 @@
   --transition-medium: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-slow: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-interactive: cubic-bezier(0.25, 1, 0.5, 1);
+  /* Core palette */
+  --bg-primary: #030804;
+  --bg-secondary: #080d09;
+  --accent: #52D831;
+  --accent-rgb: 82, 216, 49;
+  /* Lifted accent for thin text on near-black, where #52D831 alone is marginal */
+  --accent-soft: #8EF76A;
+
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.45);
+
+  /* Surfaces + borders */
+  --surface: #080d09;
+  --surface-raised: #0d130e;
+  --surface-sunken: #050a06;
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --surface-active: rgba(var(--accent-rgb), 0.1);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(var(--accent-rgb), 0.35);
+
+  /* Semantic colours — deliberately NOT brand green. A closed 24h window has
+     to read as urgent; painting status green to be on-brand would destroy the
+     one signal the Inbox exists to give. */
+  --danger: #ff6b6b;
+  --danger-bg: rgba(216, 74, 49, 0.12);
+  --danger-border: rgba(216, 74, 49, 0.4);
+
+  --warning: #e8b04a;
+  --warning-bg: rgba(232, 176, 74, 0.12);
+  --warning-border: rgba(232, 176, 74, 0.38);
+
+  --success: #52D831;
+  --success-bg: rgba(var(--accent-rgb), 0.12);
+  --success-border: rgba(var(--accent-rgb), 0.35);
+
+  --info: #7dd3fc;
+  --info-bg: rgba(125, 211, 252, 0.1);
+  --info-border: rgba(125, 211, 252, 0.3);
+
+  /* Neutral — for the things that must NOT compete with the accent */
+  --neutral: rgba(255, 255, 255, 0.6);
+  --neutral-bg: rgba(255, 255, 255, 0.05);
+  --neutral-border: rgba(255, 255, 255, 0.12);
+
+  --accent-glow: 0 0 18px rgba(var(--accent-rgb), 0.25);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
 }
 
-/* Base custom keyframe animations */
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 0.4;
-    filter: drop-shadow(0 0 5px rgba(0, 217, 255, 0.2));
-  }
-  50% {
-    opacity: 0.9;
-    filter: drop-shadow(0 0 15px rgba(0, 217, 255, 0.6));
-  }
-}
-
-@keyframes flowPulse {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes rotateCore {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes floatElement {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(1deg);
-  }
+/* The panel shell and login still carry this class. The tokens above are
+   already global, so this exists only so those elements keep a stable hook
+   for panel-specific overrides. */
+.adminShell {
+  color: var(--text-secondary);
 }

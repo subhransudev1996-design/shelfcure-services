@@ -97,7 +97,7 @@ export default function RevenuePage() {
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}><Clock3 size={13} /> Pending</div>
-          <div className={styles.kpiValue} style={{ color: '#FCD34D' }}>{formatINRCompact(totals.pending)}</div>
+          <div className={styles.kpiValue} style={{ color: "var(--warning)" }}>{formatINRCompact(totals.pending)}</div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}><AlertTriangle size={13} /> Overdue</div>

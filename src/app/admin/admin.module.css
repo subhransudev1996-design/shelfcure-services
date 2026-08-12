@@ -3,6 +3,8 @@
 .shell {
   display: flex;
   min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
 }
 
 /* Sidebar */
@@ -14,8 +16,8 @@
   width: 248px;
   display: flex;
   flex-direction: column;
-  background: rgba(8, 17, 32, 0.85);
-  border-right: 1px solid var(--color-glass-border);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
   z-index: 50;
   padding: 24px 16px;
   overflow-y: auto;
@@ -28,8 +30,14 @@
 }
 
 .sidebarCollapsed .logoText,
+.sidebarCollapsed .logoLockup,
 .sidebarCollapsed .navSection,
 .sidebarCollapsed .navLabel {
+  display: none;
+}
+
+/* Expanded rail shows the lockup; the mark alone would be redundant beside it */
+.sidebar:not(.sidebarCollapsed) .logoMark {
   display: none;
 }
 
@@ -49,39 +57,21 @@
   align-items: center;
   gap: 10px;
   padding: 0 10px 22px;
-  border-bottom: 1px solid var(--color-glass-border);
+  border-bottom: 1px solid var(--border);
   margin-bottom: 18px;
 }
 
 .logoMark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--color-cyan) 0%, var(--color-electric-blue) 100%);
-  color: var(--color-black);
-  box-shadow: var(--glow-blue);
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
-.logoText {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1rem;
-  color: #fff;
-  letter-spacing: 0.02em;
-}
-
-.logoSub {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-cyan);
-  margin-top: 2px;
+.logoLockup {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
 }
 
 .navSection {
@@ -89,7 +79,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.4);
+  color: var(--text-muted);
   padding: 14px 12px 8px;
 }
 
@@ -99,7 +89,7 @@
   gap: 11px;
   padding: 10px 12px;
   border-radius: 9px;
-  color: rgba(203, 213, 225, 0.75);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -108,23 +98,24 @@
   margin-bottom: 2px;
 }
 
+/* Hover stays neutral — the accent belongs to the active item, which is the
+   one thing on the rail worth marking. */
 .navLink:hover {
-  background: rgba(0, 217, 255, 0.05);
-  color: #fff;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .navLinkActive {
   composes: navLink;
-  background: rgba(0, 217, 255, 0.08);
-  border-color: rgba(0, 217, 255, 0.25);
-  color: var(--color-cyan);
-  box-shadow: 0 0 14px rgba(0, 217, 255, 0.08);
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: var(--border-accent);
+  color: var(--accent-soft);
 }
 
 .sidebarFooter {
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid var(--color-glass-border);
+  border-top: 1px solid var(--border);
 }
 
 /* Main column */
@@ -148,16 +139,16 @@
   height: 36px;
   margin-bottom: 16px;
   border-radius: 9px;
-  background: rgba(8, 17, 32, 0.6);
-  border: 1px solid var(--color-glass-border);
-  color: rgba(203, 213, 225, 0.75);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .sidebarToggle:hover {
-  color: var(--color-cyan);
-  border-color: rgba(0, 217, 255, 0.3);
-  background: rgba(0, 217, 255, 0.06);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 
 .topbar {
@@ -169,31 +160,30 @@
   flex-wrap: wrap;
 }
 
+/* Flat white, not a gradient. Cognera is restrained — the gradient was part of
+   the neon ShelfCure identity and it competed with the accent for attention. */
 .pageTitle {
   font-family: var(--font-headings);
   font-size: 1.65rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #ffffff 0%, var(--color-silver) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .pageSub {
   font-size: 0.85rem;
-  color: rgba(203, 213, 225, 0.55);
+  color: var(--text-muted);
   margin-top: 4px;
 }
 
 /* ─── Cards & KPI grid ─────────────────────────────────────────────────────── */
 
 .card {
-  background: rgba(8, 17, 32, 0.6);
-  border: 1px solid rgba(0, 217, 255, 0.12);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 22px;
-  box-shadow: var(--glow-glass);
+  box-shadow: var(--shadow-card);
 }
 
 .kpiGrid {
@@ -209,17 +199,6 @@
   overflow: clip;
 }
 
-.kpiCard::before {
-  content: '';
-  position: absolute;
-  top: -40%;
-  right: -20%;
-  width: 70%;
-  height: 90%;
-  background: radial-gradient(circle, rgba(0, 217, 255, 0.08) 0%, transparent 70%);
-  pointer-events: none;
-}
-
 .kpiLabel {
   display: flex;
   align-items: center;
@@ -228,7 +207,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.55);
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 
@@ -236,19 +215,34 @@
   font-family: var(--font-mono);
   font-size: 1.7rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .kpiHint {
   font-size: 0.75rem;
-  color: rgba(203, 213, 225, 0.45);
+  color: var(--text-muted);
   margin-top: 6px;
 }
 
-.kpiPositive { color: var(--color-neon-green); }
-.kpiNegative { color: #FF6B81; }
-.kpiCyan { color: var(--color-cyan); }
+/* Deltas are semantic, not brand: up is good, down is bad, and neither is a
+   branding decision. Positive uses a muted green rather than the accent itself
+   so it never competes with the feature card for the eye. */
+.kpiPositive { color: #7fc46a; }
+.kpiNegative { color: var(--danger); }
+.kpiCyan { color: var(--text-primary); }
+
+/* The one headline metric per dashboard. Everything else stays neutral so this
+   is the thing the eye lands on first. */
+.kpiCardFeature {
+  composes: kpiCard;
+  border-color: var(--border-accent);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.07) 0%, var(--surface) 60%);
+}
+
+.kpiCardFeature .kpiValue {
+  color: var(--accent-soft);
+}
 
 .grid2 {
   display: grid;
@@ -271,7 +265,7 @@
 }
 
 .reportCard:hover {
-  border-color: rgba(0, 217, 255, 0.35);
+  border-color: var(--border-strong);
   transform: translateY(-2px);
 }
 
@@ -282,13 +276,13 @@
   font-family: var(--font-headings);
   font-size: 1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
 .reportCardDesc {
   font-size: 0.82rem;
-  color: rgba(203, 213, 225, 0.6);
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
@@ -300,7 +294,7 @@
   font-family: var(--font-headings);
   font-size: 1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 18px;
 }
 
@@ -326,15 +320,15 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.5);
-  border-bottom: 1px solid var(--color-glass-border);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
   padding: 13px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  color: var(--color-silver);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
   vertical-align: middle;
 }
 
@@ -343,7 +337,7 @@
 }
 
 .table tbody tr:hover {
-  background: rgba(0, 217, 255, 0.03);
+  background: var(--surface-hover);
 }
 
 .table tbody tr:last-child td {
@@ -351,14 +345,14 @@
 }
 
 .cellMain {
-  color: #fff;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .cellSub {
   display: block;
   font-size: 0.74rem;
-  color: rgba(203, 213, 225, 0.5);
+  color: var(--text-muted);
   margin-top: 2px;
   font-weight: 400;
 }
@@ -374,7 +368,7 @@
 }
 
 .rowLink:hover {
-  color: var(--color-cyan);
+  color: var(--accent-soft);
 }
 
 /* ─── Badges ───────────────────────────────────────────────────────────────── */
@@ -393,78 +387,85 @@
   border: 1px solid;
 }
 
+/* Badges carry status, and status is semantic — not brand. Only badgeGreen is
+   allowed to be the brand colour, because there "green" IS the meaning
+   (delivered / open / won). The rest keep their own families so a failure and
+   a success never look alike. */
+
 .badgeCyan {
   composes: badge;
-  color: var(--color-cyan);
-  border-color: rgba(0, 217, 255, 0.3);
-  background: rgba(0, 217, 255, 0.08);
+  color: var(--info);
+  border-color: var(--info-border);
+  background: var(--info-bg);
 }
 
 .badgeGreen {
   composes: badge;
-  color: var(--color-neon-green);
-  border-color: rgba(0, 255, 178, 0.3);
-  background: rgba(0, 255, 178, 0.08);
+  color: var(--success);
+  border-color: var(--success-border);
+  background: var(--success-bg);
 }
 
 .badgePurple {
   composes: badge;
-  color: #A78BFA;
-  border-color: rgba(124, 58, 237, 0.4);
-  background: rgba(124, 58, 237, 0.12);
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.35);
+  background: rgba(167, 139, 250, 0.12);
 }
 
 .badgeBlue {
   composes: badge;
-  color: #93C5FD;
-  border-color: rgba(59, 130, 246, 0.35);
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--info);
+  border-color: var(--info-border);
+  background: var(--info-bg);
 }
 
 .badgeAmber {
   composes: badge;
-  color: #FCD34D;
-  border-color: rgba(252, 211, 77, 0.3);
-  background: rgba(252, 211, 77, 0.08);
+  color: var(--warning);
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
 }
 
 .badgeRed {
   composes: badge;
-  color: #FF8FA3;
-  border-color: rgba(255, 107, 129, 0.35);
-  background: rgba(255, 107, 129, 0.1);
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
 }
 
 .badgeGray {
   composes: badge;
-  color: rgba(203, 213, 225, 0.6);
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--neutral);
+  border-color: var(--neutral-border);
+  background: var(--neutral-bg);
 }
 
 /* ─── Buttons ──────────────────────────────────────────────────────────────── */
 
+/* The accent lives here. This is the primary CTA on every screen that has one,
+   which is exactly the "one thing at a time" the accent rule reserves it for.
+   Solid fill, no gradient, no glow. */
 .btnPrimary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: linear-gradient(135deg, var(--color-cyan) 0%, var(--color-electric-blue) 100%);
-  color: var(--color-black);
+  background: var(--accent);
+  color: #04220a;
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.04em;
   border: none;
   border-radius: 9px;
-  box-shadow: 0 0 14px rgba(59, 130, 246, 0.25);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), background var(--transition-fast);
   white-space: nowrap;
 }
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  box-shadow: var(--glow-cyan);
+  background: var(--accent-soft);
 }
 
 .btnGhost {
@@ -472,20 +473,20 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: var(--color-glass-white);
-  color: var(--color-silver);
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 0.8rem;
-  border: 1px solid var(--color-glass-border);
+  border: 1px solid var(--border);
   border-radius: 9px;
   transition: border-color var(--transition-fast), color var(--transition-fast);
   white-space: nowrap;
 }
 
 .btnGhost:hover {
-  border-color: var(--color-cyan);
-  color: #fff;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .btnDanger {
@@ -493,8 +494,8 @@
 }
 
 .btnDanger:hover {
-  border-color: #FF6B81;
-  color: #FF8FA3;
+  border-color: var(--danger-border);
+  color: var(--danger);
 }
 
 .btnIcon {
@@ -506,14 +507,14 @@
   border-radius: 8px;
   background: transparent;
   border: 1px solid transparent;
-  color: rgba(203, 213, 225, 0.55);
+  color: var(--text-muted);
   transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .btnIcon:hover {
-  color: var(--color-cyan);
-  border-color: rgba(0, 217, 255, 0.3);
-  background: rgba(0, 217, 255, 0.06);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 
 .btnIconDanger {
@@ -521,9 +522,9 @@
 }
 
 .btnIconDanger:hover {
-  color: #FF8FA3;
-  border-color: rgba(255, 107, 129, 0.35);
-  background: rgba(255, 107, 129, 0.07);
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
 }
 
 .actionsCell {
@@ -547,13 +548,13 @@
   align-items: center;
   gap: 9px;
   padding: 9px 14px;
-  background: rgba(8, 17, 32, 0.6);
-  border: 1px solid var(--color-glass-border);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
   border-radius: 9px;
   min-width: 240px;
   flex: 1;
   max-width: 360px;
-  color: rgba(203, 213, 225, 0.5);
+  color: var(--text-muted);
 }
 
 .searchBox input {
@@ -561,13 +562,13 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-family: var(--font-body);
 }
 
 .searchBox input::placeholder {
-  color: rgba(203, 213, 225, 0.35);
+  color: var(--text-muted);
 }
 
 /* ─── Forms ────────────────────────────────────────────────────────────────── */
@@ -594,7 +595,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.55);
+  color: var(--text-muted);
 }
 
 .input,
@@ -602,26 +603,28 @@
 .textarea {
   width: 100%;
   padding: 10px 13px;
-  background: rgba(5, 8, 22, 0.7);
-  border: 1px solid var(--color-glass-border);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
   border-radius: 9px;
-  color: #fff;
+  color: var(--text-primary);
   font-size: 0.875rem;
   font-family: var(--font-body);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+/* Focus is the exception to the accent rule: only one field can be focused at
+   a time, so it is by definition the single active element on the screen. */
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: rgba(0, 217, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.08);
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
 }
 
 .select option {
-  background: var(--color-navy);
-  color: #fff;
+  background: var(--surface-raised);
+  color: var(--text-primary);
 }
 
 .textarea {
@@ -634,7 +637,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 22, 0.75);
+  background: rgba(3, 8, 4, 0.8);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -646,11 +649,11 @@
 .modal {
   width: 100%;
   max-width: 580px;
-  background: var(--color-navy);
-  border: 1px solid rgba(0, 217, 255, 0.2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
   padding: 26px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 217, 255, 0.06);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
 }
 
 .modalHeader {
@@ -664,7 +667,7 @@
   font-family: var(--font-headings);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .modalFooter {
@@ -680,7 +683,7 @@
   display: flex;
   gap: 18px;
   font-size: 0.74rem;
-  color: rgba(203, 213, 225, 0.6);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -727,21 +730,22 @@
   transition: height var(--transition-medium);
 }
 
+/* Revenue is the series that matters, so it takes the accent; expense is its
+   neutral counterweight. Two greens would make the chart unreadable. */
 .barRevenue {
   composes: bar;
-  background: linear-gradient(180deg, var(--color-cyan) 0%, rgba(0, 217, 255, 0.25) 100%);
-  box-shadow: 0 0 10px rgba(0, 217, 255, 0.25);
+  background: linear-gradient(180deg, var(--accent) 0%, rgba(var(--accent-rgb), 0.3) 100%);
 }
 
 .barExpense {
   composes: bar;
-  background: linear-gradient(180deg, var(--color-purple) 0%, rgba(124, 58, 237, 0.25) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 100%);
 }
 
 .barLabel {
   font-size: 0.68rem;
   font-family: var(--font-mono);
-  color: rgba(203, 213, 225, 0.5);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -756,8 +760,7 @@
 .progressFill {
   height: 100%;
   border-radius: 100px;
-  background: linear-gradient(90deg, var(--color-cyan) 0%, var(--color-neon-green) 100%);
-  box-shadow: 0 0 8px rgba(0, 255, 178, 0.4);
+  background: var(--accent);
   transition: width var(--transition-medium);
 }
 
@@ -771,14 +774,14 @@
 .breakdownLabel {
   width: 150px;
   font-size: 0.8rem;
-  color: var(--color-silver);
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
 
 .breakdownValue {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: #fff;
+  color: var(--text-primary);
   width: 84px;
   text-align: right;
   flex-shrink: 0;
@@ -789,7 +792,7 @@
 .emptyState {
   padding: 48px 20px;
   text-align: center;
-  color: rgba(203, 213, 225, 0.45);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -798,7 +801,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 11px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
   font-size: 0.85rem;
 }
 
@@ -810,7 +813,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: rgba(203, 213, 225, 0.6);
+  color: var(--text-muted);
   font-size: 0.8rem;
   text-decoration: none;
   margin-bottom: 14px;
@@ -818,7 +821,7 @@
 }
 
 .backLink:hover {
-  color: var(--color-cyan);
+  color: var(--text-primary);
 }
 
 .sectionGap {
@@ -833,38 +836,39 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
+  background: var(--bg-primary);
 }
 
 .loginCard {
   width: 100%;
   max-width: 410px;
-  background: rgba(8, 17, 32, 0.75);
-  border: 1px solid rgba(0, 217, 255, 0.18);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 38px 34px;
-  box-shadow: var(--glow-glass), 0 0 60px rgba(0, 217, 255, 0.05);
+  box-shadow: var(--shadow-card);
 }
 
 .loginTitle {
   font-family: var(--font-headings);
   font-size: 1.45rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin: 18px 0 6px;
 }
 
 .loginSub {
   font-size: 0.85rem;
-  color: rgba(203, 213, 225, 0.55);
+  color: var(--text-muted);
   margin-bottom: 26px;
 }
 
 .loginError {
   padding: 10px 14px;
   border-radius: 9px;
-  background: rgba(255, 107, 129, 0.08);
-  border: 1px solid rgba(255, 107, 129, 0.3);
-  color: #FF8FA3;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
   font-size: 0.8rem;
   margin-bottom: 14px;
 }
@@ -873,16 +877,16 @@
   margin-top: 20px;
   padding: 12px 14px;
   border-radius: 9px;
-  background: rgba(0, 217, 255, 0.05);
-  border: 1px solid rgba(0, 217, 255, 0.15);
+  background: var(--neutral-bg);
+  border: 1px solid var(--border);
   font-size: 0.74rem;
-  color: rgba(203, 213, 225, 0.6);
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
 .loginHint code {
   font-family: var(--font-mono);
-  color: var(--color-cyan);
+  color: var(--text-secondary);
 }
 
 /* ─── Responsive ───────────────────────────────────────────────────────────── */
@@ -938,7 +942,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-silver);
+  color: var(--text-muted);
   padding: 0 8px 8px;
 }
 
@@ -963,7 +967,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.85rem;
-  color: var(--color-silver);
+  color: var(--text-secondary);
 }
 
 .gstSummaryTotal {
@@ -971,8 +975,8 @@
   justify-content: space-between;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #fff;
-  border-top: 1px solid var(--color-border);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border);
   padding-top: 8px;
 }
 
@@ -1057,8 +1061,8 @@
 }
 
 .kanbanColumn {
-  background: var(--color-glass-white);
-  border: 1px solid var(--color-glass-border);
+  background: var(--neutral-bg);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
   min-height: 80px;
@@ -1073,13 +1077,13 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-silver);
+  color: var(--text-muted);
   padding: 0 4px 10px;
 }
 
 .taskCard {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-glass-border);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
   margin-bottom: 10px;
@@ -1088,13 +1092,13 @@
 }
 
 .taskCard:hover {
-  border-color: var(--color-glass-border-active);
+  border-color: var(--border-strong);
 }
 
 .taskCardTitle {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-primary);
   margin-bottom: 6px;
 }
 
@@ -1104,26 +1108,26 @@
   gap: 8px;
   flex-wrap: wrap;
   font-size: 0.72rem;
-  color: var(--color-silver);
+  color: var(--text-muted);
 }
 
 .taskCardBlocked {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #FF8FA3;
+  color: var(--danger);
   font-size: 0.72rem;
   margin-top: 6px;
 }
 
 .commentItem {
-  border-top: 1px solid var(--color-glass-border);
+  border-top: 1px solid var(--border);
   padding: 10px 0;
 }
 
 .commentMeta {
   font-size: 0.72rem;
-  color: var(--color-silver);
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 

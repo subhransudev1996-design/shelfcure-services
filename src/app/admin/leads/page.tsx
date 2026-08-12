@@ -181,8 +181,8 @@ function LeadsPageInner() {
           <h1 className={styles.pageTitle}>Leads</h1>
           <p className={styles.pageSub}>
             Pipeline {formatINRCompact(stats.pipeline)}
-            {' · '}<span style={{ color: stats.overdue ? '#FF8FA3' : undefined }}>{stats.overdue} overdue</span>
-            {' · '}<span style={{ color: stats.dueToday ? '#FCD34D' : undefined }}>{stats.dueToday} due today</span>
+            {' · '}<span style={{ color: stats.overdue ? 'var(--danger)' : undefined }}>{stats.overdue} overdue</span>
+            {' · '}<span style={{ color: stats.dueToday ? 'var(--warning)' : undefined }}>{stats.dueToday} due today</span>
             {' · '}{stats.unscheduled} without a follow-up
           </p>
         </div>
@@ -292,7 +292,7 @@ function LeadsPageInner() {
                         ? <> · {campaignName(lead.campaignId)}</>
                         : ''}
                       {lead.assignedTo && staffName(lead.assignedTo)
-                        ? <> · <span style={{ color: 'var(--color-cyan)' }}>{staffName(lead.assignedTo)}</span></>
+                        ? <> · <span style={{ color: 'var(--accent-soft)' }}>{staffName(lead.assignedTo)}</span></>
                         : ''}
                     </span>
                   </Link>
@@ -345,7 +345,7 @@ function LeadsPageInner() {
         <Modal title={`Import Leads — ${importFileName}`} onClose={() => setImportResult(null)}>
           {importResult.leads.length === 0 ? (
             <>
-              <p style={{ fontSize: '0.88rem', color: 'var(--color-silver)', lineHeight: 1.7 }}>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
                 No importable rows found. Make sure the CSV has a header row with at least a
                 clinic/company name or contact name column.
               </p>
@@ -355,15 +355,15 @@ function LeadsPageInner() {
             </>
           ) : (
             <>
-              <p style={{ fontSize: '0.88rem', color: 'var(--color-silver)', lineHeight: 1.7, marginBottom: 14 }}>
-                <strong style={{ color: '#fff' }}>{importResult.leads.length}</strong> lead{importResult.leads.length === 1 ? '' : 's'} ready to import
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 14 }}>
+                <strong style={{ color: "var(--text-primary)" }}>{importResult.leads.length}</strong> lead{importResult.leads.length === 1 ? '' : 's'} ready to import
                 {importResult.skippedRows > 0 && <> · {importResult.skippedRows} row{importResult.skippedRows === 1 ? '' : 's'} skipped (no name)</>}.
-                Imported leads start as <strong style={{ color: 'var(--color-cyan)' }}>New</strong> with
-                source <strong style={{ color: 'var(--color-cyan)' }}>Cold Outreach</strong>; duplicates already in the panel are skipped.
+                Imported leads start as <strong style={{ color: 'var(--accent-soft)' }}>New</strong> with
+                source <strong style={{ color: 'var(--accent-soft)' }}>Cold Outreach</strong>; duplicates already in the panel are skipped.
               </p>
 
               {importResult.unmappedHeaders.length > 0 && (
-                <p style={{ fontSize: '0.78rem', color: '#FCD34D', marginBottom: 14 }}>
+                <p style={{ fontSize: '0.78rem', color: "var(--warning)", marginBottom: 14 }}>
                   Ignored columns: {importResult.unmappedHeaders.join(', ')}
                 </p>
               )}

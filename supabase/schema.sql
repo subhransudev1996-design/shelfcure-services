@@ -479,10 +479,10 @@ create policy "investments rw" on public.investments
   using (has_role(array['admin', 'finance', 'project-manager']))
   with check (has_role(array['admin', 'finance', 'project-manager']));
 
--- Staff table: everyone can read their own profile; admin manages all.
+-- Staff table: everyone can read their own profile; admin + sales-manager read all.
 create policy "staff select own or admin" on public.staff
   for select to authenticated
-  using (id = auth.uid() or is_admin());
+  using (id = auth.uid() or has_role(array['admin', 'sales-manager']));
 create policy "staff admin manage" on public.staff
   for all to authenticated using (is_admin()) with check (is_admin());
 

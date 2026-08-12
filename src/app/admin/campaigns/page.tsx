@@ -128,7 +128,7 @@ export default function CampaignsPage() {
                 <td className={styles.cellMono}>{formatINR(m.revenue)}</td>
                 <td className={styles.cellMono}>{m.cpl !== null ? formatINR(m.cpl) : '—'}</td>
                 <td className={styles.cellMono}>{m.cpa !== null ? formatINR(m.cpa) : '—'}</td>
-                <td className={styles.cellMono} style={{ color: m.roas !== null && m.roas >= 1 ? 'var(--color-neon-green)' : undefined }}>
+                <td className={styles.cellMono} style={{ color: m.roas !== null && m.roas >= 1 ? "var(--success)" : undefined }}>
                   {m.roas !== null ? `${m.roas}x` : '—'}
                 </td>
                 <td>

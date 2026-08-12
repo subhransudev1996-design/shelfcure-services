@@ -13,15 +13,19 @@ import styles from '../admin.module.css';
 
 type InvestmentForm = Omit<Investment, 'id'>;
 
+// A categorical palette, not a brand one: these slices only work if they stay
+// visually distinct, so they are spaced around the wheel rather than being
+// shades of the accent. Brand green leads because salaries are the largest
+// line; the rest are deliberately non-green so neighbouring slices never blur.
 const CATEGORY_COLORS: Record<string, string> = {
-  'salaries': 'var(--color-cyan)',
-  'infrastructure': 'var(--color-electric-blue)',
-  'software-licenses': 'var(--color-purple)',
-  'marketing': '#FCD34D',
-  'outsourcing': 'var(--color-neon-green)',
-  'equipment': '#F97316',
-  'office': '#A78BFA',
-  'other': '#94A3B8',
+  'salaries': '#52D831',
+  'infrastructure': '#4aa3e8',
+  'software-licenses': '#a78bfa',
+  'marketing': '#e8b04a',
+  'outsourcing': '#4ae8c0',
+  'equipment': '#e8804a',
+  'office': '#e87ba8',
+  'other': '#94a3b8',
 };
 
 export default function InvestmentsPage() {

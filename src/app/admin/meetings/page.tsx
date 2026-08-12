@@ -137,7 +137,7 @@ function MeetingsPageInner() {
                   <span className={styles.cellMain}>{m.title}</span>
                   {m.recordingUrl && (
                     <span className={styles.cellSub}>
-                      <a href={m.recordingUrl} target="_blank" rel="noopener noreferrer" className={styles.rowLink} style={{ color: 'var(--color-cyan)' }}>
+                      <a href={m.recordingUrl} target="_blank" rel="noopener noreferrer" className={styles.rowLink} style={{ color: 'var(--accent-soft)' }}>
                         <Video size={11} style={{ verticalAlign: -1 }} /> Recording <ExternalLink size={10} style={{ verticalAlign: -1 }} />
                       </a>
                     </span>

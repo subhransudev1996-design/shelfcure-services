@@ -23,11 +23,11 @@ function DetailRow({ label, value, link }: { label: string; value?: string; link
       <span style={{ color: 'rgba(203,213,225,0.55)', flexShrink: 0, marginRight: 16 }}>{label}</span>
       {link ? (
         <a href={value} target="_blank" rel="noopener noreferrer" className={styles.rowLink}
-          style={{ color: 'var(--color-cyan)', wordBreak: 'break-all', textAlign: 'right' }}>
+          style={{ color: 'var(--accent-soft)', wordBreak: 'break-all', textAlign: 'right' }}>
           {value} <ExternalLink size={11} style={{ verticalAlign: -1 }} />
         </a>
       ) : (
-        <span style={{ color: '#fff', textAlign: 'right', wordBreak: 'break-word' }}>{value}</span>
+        <span style={{ color: "var(--text-primary)", textAlign: 'right', wordBreak: 'break-word' }}>{value}</span>
       )}
     </div>
   );
@@ -151,7 +151,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
           <div style={{ marginTop: 4 }}><StatusBadge status={lead.status} /></div>
           {client && (
             <div className={styles.kpiHint} style={{ marginTop: 10 }}>
-              Converted → <Link href={`/admin/clients/${client.id}`} className={styles.rowLink} style={{ color: 'var(--color-neon-green)' }}>{client.company}</Link>
+              Converted → <Link href={`/admin/clients/${client.id}`} className={styles.rowLink} style={{ color: "var(--success)" }}>{client.company}</Link>
             </div>
           )}
         </div>
@@ -204,18 +204,18 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
             <DetailRow label="Company / Clinic" value={lead.company} />
             <div className={styles.statRow}>
               <span style={{ color: 'rgba(203,213,225,0.55)' }}><Mail size={12} style={{ marginRight: 6, verticalAlign: -1 }} />Email</span>
-              <span style={{ color: '#fff' }}>{lead.email || '—'}</span>
+              <span style={{ color: "var(--text-primary)" }}>{lead.email || '—'}</span>
             </div>
             <div className={styles.statRow}>
               <span style={{ color: 'rgba(203,213,225,0.55)' }}><Phone size={12} style={{ marginRight: 6, verticalAlign: -1 }} />Phone</span>
-              <span style={{ color: '#fff' }} className={styles.cellMono}>{lead.phone || '—'}</span>
+              <span style={{ color: "var(--text-primary)" }} className={styles.cellMono}>{lead.phone || '—'}</span>
             </div>
             <DetailRow label="Alternate Mobile" value={lead.altPhone} />
             {lead.whatsapp && (
               <div className={styles.statRow}>
                 <span style={{ color: 'rgba(203,213,225,0.55)' }}><MessageCircle size={12} style={{ marginRight: 6, verticalAlign: -1 }} />WhatsApp</span>
                 <a href={`https://wa.me/${lead.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer"
-                  className={styles.cellMono} style={{ color: 'var(--color-neon-green)', textDecoration: 'none' }}>
+                  className={styles.cellMono} style={{ color: "var(--success)", textDecoration: 'none' }}>
                   {lead.whatsapp} <ExternalLink size={11} style={{ verticalAlign: -1 }} />
                 </a>
               </div>
@@ -240,7 +240,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
           {lead.notes && (
             <div className={`${styles.card} ${styles.sectionGap}`}>
               <div className={styles.cardTitle}>Notes</div>
-              <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)', whiteSpace: 'pre-wrap' }}>{lead.notes}</p>
+              <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{lead.notes}</p>
             </div>
           )}
         </div>
@@ -258,7 +258,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
           {followUps.map((f) => (
             <div className={styles.statRow} key={f.id} style={{ alignItems: 'flex-start', gap: 12 }}>
               <div style={{ minWidth: 0 }}>
-                <span className={styles.cellMono} style={{ fontSize: '0.78rem', color: '#fff' }}>{formatDate(f.date)}</span>
+                <span className={styles.cellMono} style={{ fontSize: '0.78rem', color: "var(--text-primary)" }}>{formatDate(f.date)}</span>
                 {f.note && <span className={styles.cellSub}>{f.note}</span>}
               </div>
               <StatusBadge status={f.outcome} />
@@ -279,7 +279,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
           <div className={styles.emptyState}>Ask Gemini to suggest the next move on this lead based on its history.</div>
         )}
         {aiSuggestion && (
-          <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)', whiteSpace: 'pre-wrap' }}>{aiSuggestion}</p>
+          <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{aiSuggestion}</p>
         )}
       </div>
 

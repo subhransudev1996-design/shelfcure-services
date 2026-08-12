@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, Users, Briefcase, FolderKanban, TrendingUp,
-  Wallet, Settings, LogOut, Activity, AlertTriangle, UserCog,
+  Wallet, Settings, LogOut, AlertTriangle, UserCog,
   Menu, X, FileText, Receipt, ShieldAlert, ListChecks, Megaphone, Video, ClipboardList, Bug, BarChart3, LifeBuoy,
+  MessageSquare, BellRing, BookOpen,
   type LucideIcon,
 } from 'lucide-react';
 import { AdminProvider, logout, useAdmin } from '@/lib/admin/store';
@@ -19,6 +21,10 @@ const NAV: { section: string; items: { href: string; label: string; icon: Lucide
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, module: 'dashboard' },
   ]},
   { section: 'Sales', items: [
+    // First in Sales on purpose: an unanswered WhatsApp message is the most
+    // time-critical thing in the panel — the 24-hour free-reply window is
+    // still running while it sits there.
+    { href: '/admin/inbox', label: 'Inbox', icon: MessageSquare, module: 'inbox' },
     { href: '/admin/leads', label: 'Leads', icon: Users, module: 'leads' },
     { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, module: 'campaigns' },
     { href: '/admin/clients', label: 'Clients', icon: Briefcase, module: 'clients' },
@@ -45,6 +51,8 @@ const NAV: { section: string; items: { href: string; label: string; icon: Lucide
     { href: '/admin/staff', label: 'Staff', icon: UserCog, module: 'staff' },
   ]},
   { section: 'System', items: [
+    { href: '/admin/knowledge', label: 'AI Knowledge', icon: BookOpen, module: 'knowledge' },
+    { href: '/admin/alerts', label: 'AI Alerts', icon: BellRing, module: 'alerts' },
     { href: '/admin/settings', label: 'Settings', icon: Settings, module: 'settings' },
   ]},
 ];
@@ -127,16 +135,29 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const hasPageAccess = accessLevel(profile.role, currentModule) !== 'none';
 
   return (
-      <div className={styles.shell}>
+      <div className={`adminShell ${styles.shell}`}>
         <aside
           className={sidebarOpen ? styles.sidebar : `${styles.sidebar} ${styles.sidebarCollapsed}`}
         >
           <Link href="/admin" className={styles.sidebarLogo} style={{ textDecoration: 'none' }}>
-            <span className={styles.logoMark}><Activity size={18} /></span>
-            <span className={styles.logoText}>
-              ShelfCure
-              <span className={styles.logoSub}>Admin Panel</span>
-            </span>
+            {/* Two images rather than one: the collapsed rail is 68px wide, and
+                a scaled-down lockup would be unreadable there. CSS picks one. */}
+            <Image
+              src="/brand/cognera-mark-two-tone-dark.png"
+              alt=""
+              width={30}
+              height={30}
+              className={styles.logoMark}
+              priority
+            />
+            <Image
+              src="/brand/cognera-lockup-horizontal.png"
+              alt="Cognera"
+              width={132}
+              height={30}
+              className={styles.logoLockup}
+              priority
+            />
           </Link>
 
           {visibleNav.map((group) => (
@@ -184,9 +205,9 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           <LoadErrorBanner />
           {hasPageAccess ? children : (
             <div className={styles.card} style={{ textAlign: 'center', padding: 48 }}>
-              <ShieldAlert size={28} style={{ color: '#FF8FA3' }} />
+              <ShieldAlert size={28} style={{ color: 'var(--danger)' }} />
               <h2 style={{ marginTop: 14 }}>You don&apos;t have access to this page</h2>
-              <p style={{ color: 'var(--color-silver)', marginTop: 6 }}>
+              <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
                 Your role (<strong>{profile.role}</strong>) doesn&apos;t include this section.
               </p>
               <Link href={landingPathFor(profile.role)} className={styles.btnPrimary} style={{ display: 'inline-flex', marginTop: 16 }}>

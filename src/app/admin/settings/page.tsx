@@ -58,7 +58,7 @@ export default function SettingsPage() {
       replaceAll(parsed);
       setMessage('Data imported successfully.');
     } catch {
-      setMessage('Import failed — the file is not a valid ShelfCure admin backup.');
+      setMessage('Import failed — the file is not a valid Cognera admin backup.');
     }
   };
 
@@ -97,15 +97,15 @@ export default function SettingsPage() {
       <div className={styles.grid2}>
         <div className={styles.card}>
           <div className={styles.cardTitle}><span><Database size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Data Storage</span></div>
-          <p style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--color-silver)', marginBottom: 16 }}>
-            Admin data is stored in <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>Supabase</code> (Postgres),
+          <p style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 16 }}>
+            Admin data is stored in <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>Supabase</code> (Postgres),
             protected by Row Level Security — only signed-in admin users can read or write it.
             You can still export a JSON backup any time, or import one to replace the current data.
           </p>
           {counts.map(([label, count]) => (
             <div className={styles.statRow} key={label}>
               <span>{label}</span>
-              <span className={styles.cellMono} style={{ color: '#fff' }}>{count}</span>
+              <span className={styles.cellMono} style={{ color: "var(--text-primary)" }}>{count}</span>
             </div>
           ))}
         </div>
@@ -136,13 +136,13 @@ export default function SettingsPage() {
 
       <div className={`${styles.card} ${styles.sectionGap}`}>
         <div className={styles.cardTitle}><span><Bell size={15} style={{ marginRight: 7, verticalAlign: -2 }} />Notifications</span></div>
-        <p style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--color-silver)', marginBottom: 16 }}>
+        <p style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 16 }}>
           A daily email (follow-ups due, overdue payments, AMC renewals due) goes out to all active admins, plus a
-          weekly business summary every Monday. This runs from <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>/api/cron/daily</code>,
-          triggered by Vercel Cron (see <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>vercel.json</code>) or any external
-          scheduler — it won&apos;t actually send anything until <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>RESEND_API_KEY</code>,{' '}
-          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>EMAIL_FROM</code>, and{' '}
-          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-cyan)' }}>CRON_SECRET</code> are set in your environment.
+          weekly business summary every Monday. This runs from <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>/api/cron/daily</code>,
+          triggered by Vercel Cron (see <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>vercel.json</code>) or any external
+          scheduler — it won&apos;t actually send anything until <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>RESEND_API_KEY</code>,{' '}
+          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>EMAIL_FROM</code>, and{' '}
+          <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>CRON_SECRET</code> are set in your environment.
         </p>
         <button type="button" className={styles.btnGhost} disabled={sendingTest} onClick={handleSendTestDigest}>
           <Bell size={15} /> {sendingTest ? 'Sending…' : 'Send Test Digest Now'}

@@ -127,11 +127,11 @@ export default function StaffPage() {
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}><UserCog size={13} /> Unassigned Leads</div>
-          <div className={styles.kpiValue} style={{ color: stats.unassigned > 0 ? '#FCD34D' : undefined }}>
+          <div className={styles.kpiValue} style={{ color: stats.unassigned > 0 ? 'var(--warning)' : undefined }}>
             {stats.unassigned}
           </div>
           <div className={styles.kpiHint}>
-            <Link href="/admin/leads" className={styles.rowLink} style={{ color: 'var(--color-cyan)' }}>
+            <Link href="/admin/leads" className={styles.rowLink} style={{ color: 'var(--accent-soft)' }}>
               Assign from the leads page →
             </Link>
           </div>
@@ -183,8 +183,8 @@ export default function StaffPage() {
                   </td>
                   <td className={styles.cellMono}>{s.assigned}</td>
                   <td className={styles.cellMono}>{s.open}</td>
-                  <td className={styles.cellMono} style={{ color: s.won > 0 ? 'var(--color-neon-green)' : undefined }}>{s.won}</td>
-                  <td className={styles.cellMono} style={{ color: s.overdue > 0 ? '#FF8FA3' : undefined }}>{s.overdue}</td>
+                  <td className={styles.cellMono} style={{ color: s.won > 0 ? "var(--success)" : undefined }}>{s.won}</td>
+                  <td className={styles.cellMono} style={{ color: s.overdue > 0 ? 'var(--danger)' : undefined }}>{s.overdue}</td>
                   <td className={styles.cellMono}>{formatINRCompact(s.pipeline)}</td>
                   <td>
                     {isAdmin ? (
@@ -224,7 +224,7 @@ export default function StaffPage() {
 
       <div className={styles.loginHint} style={{ marginTop: 18 }}>
         <PhoneCall size={12} style={{ marginRight: 6, verticalAlign: -2 }} />
-        Telecallers can also sign in on the <strong>ShelfCure Leads</strong> Android app with the
+        Telecallers can also sign in on the <strong>Cognera Leads</strong> Android app with the
         same email and password — they only see leads assigned to them there, enforced by the
         database, not just the app.
       </div>

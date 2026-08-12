@@ -108,7 +108,7 @@ export default function RequirementDetailPage({ params }: { params: Promise<{ id
       )}
 
       {req.status === 'changes-requested' && req.clientNote && (
-        <div className={`${styles.loginHint} ${styles.noPrint}`} style={{ borderColor: '#FCD34D' }}>
+        <div className={`${styles.loginHint} ${styles.noPrint}`} style={{ borderColor: "var(--warning-border)" }}>
           <strong>Client requested changes:</strong> {req.clientNote}
         </div>
       )}

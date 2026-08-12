@@ -53,7 +53,7 @@ export default function PortalInvoicesPage() {
 
       <div className={`${styles.card} ${styles.sectionGap}`}>
         <div className={styles.cardTitle}><span><Landmark size={15} style={{ marginRight: 7, verticalAlign: -2 }} />How to Pay</span></div>
-        <p style={{ fontSize: '0.85rem', lineHeight: 1.8, color: 'var(--color-silver)' }}>
+        <p style={{ fontSize: '0.85rem', lineHeight: 1.8, color: 'var(--text-secondary)' }}>
           Bank transfer or UPI to settle any invoice above, referencing the invoice number in your payment note:
         </p>
         <div className={styles.statRow}><span>Account Name</span><span className={styles.cellMono}>ShelfCure Services Pvt. Ltd.</span></div>

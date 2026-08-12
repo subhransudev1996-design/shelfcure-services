@@ -52,7 +52,7 @@ export default function ReportsLandingPage() {
         {REPORTS.map(({ href, icon: Icon, title, desc }) => (
           <Link href={href} className={styles.reportCard} key={href}>
             <div className={styles.reportCardTitle}>
-              <Icon size={16} style={{ color: 'var(--color-cyan)' }} />
+              <Icon size={16} style={{ color: 'var(--accent-soft)' }} />
               <span style={{ flex: 1 }}>{title}</span>
               <ArrowUpRight size={15} style={{ opacity: 0.5 }} />
             </div>

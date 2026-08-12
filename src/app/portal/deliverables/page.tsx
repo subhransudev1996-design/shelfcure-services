@@ -58,7 +58,7 @@ export default function PortalDeliverablesPage() {
                 {projectName(d.projectId)}
                 {d.dueDate ? ` · Due ${formatDate(d.dueDate)}` : ''}
               </span>
-              {d.description && <p style={{ fontSize: '0.85rem', color: 'var(--color-silver)', marginTop: 6 }}>{d.description}</p>}
+              {d.description && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 6 }}>{d.description}</p>}
               {d.clientNote && (
                 <p style={{ fontSize: '0.8rem', color: '#FCD34D', marginTop: 6 }}>Your note: {d.clientNote}</p>
               )}

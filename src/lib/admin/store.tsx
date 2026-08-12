@@ -281,31 +281,19 @@ async function seedIfEmpty(data: AdminData): Promise<AdminData> {
   return SEED_DATA;
 }
 
-async function wipeAndInsert(next: AdminData): Promise<void> {
-  const tables = [
-    'leads', 'clients', 'projects', 'payments', 'investments', 'quotations', 'invoices',
-    'tasks', 'campaigns', 'meetings', 'requirements', 'bugs', 'deliverables', 'tickets',
-  ] as const;
-  await Promise.all(
-    tables.map((t) => supabase.from(t).delete().neq('id', '__none__')),
-  );
-  await Promise.all([
-    supabase.from('leads').insert(next.leads),
-    supabase.from('clients').insert(next.clients),
-    supabase.from('projects').insert(next.projects),
-    supabase.from('payments').insert(next.payments),
-    supabase.from('investments').insert(next.investments),
-    supabase.from('quotations').insert(next.quotations),
-    supabase.from('invoices').insert(next.invoices),
-    supabase.from('tasks').insert(next.tasks),
-    supabase.from('campaigns').insert(next.campaigns),
-    supabase.from('meetings').insert(next.meetings),
-    supabase.from('requirements').insert(next.requirements),
-    supabase.from('bugs').insert(next.bugs),
-    supabase.from('deliverables').insert(next.deliverables),
-    supabase.from('tickets').insert(next.tickets),
-  ]);
-}
+/**
+ * REMOVED — `wipeAndInsert()` used to DELETE every row in 14 tables and then
+ * re-insert whatever the caller passed.
+ *
+ * That was survivable while this panel held nothing but seed data. It is not
+ * survivable now: this database receives live leads from the WhatsApp Cloud
+ * API webhook around the clock, and one stray call to `replaceAll()` or
+ * `resetToSeed()` would destroy every real lead, conversation link and
+ * invoice with no undo and no confirmation prompt.
+ *
+ * If a bulk replace is ever genuinely needed, do it as a server-side
+ * migration against a snapshot — not from a click in the browser.
+ */
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<AdminData>(EMPTY_DATA);
@@ -870,14 +858,21 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     supabase.from('tickets').delete().eq('id', id).then(logDbError('deleteTicket'));
   }, []);
 
-  const replaceAll = useCallback<AdminStore['replaceAll']>((next) => {
-    setData(next);
-    wipeAndInsert(next).catch((e: Error) => console.error('[admin] replaceAll failed:', e.message));
+  // Both of these previously called wipeAndInsert(), which deleted every row
+  // in 14 tables. Against live WhatsApp lead data that is unrecoverable, so
+  // they now refuse rather than destroy. Kept as no-ops (instead of deleted)
+  // so any remaining caller fails loudly in the console rather than silently
+  // appearing to succeed.
+  const replaceAll = useCallback<AdminStore['replaceAll']>(() => {
+    console.error(
+      '[admin] replaceAll is disabled. It wiped all 14 tables, and this database now holds live WhatsApp leads. Use a server-side migration against a snapshot instead.',
+    );
   }, []);
 
   const resetToSeed = useCallback(() => {
-    setData(SEED_DATA);
-    wipeAndInsert(SEED_DATA).catch((e: Error) => console.error('[admin] reset failed:', e.message));
+    console.error(
+      '[admin] resetToSeed is disabled. It wiped all 14 tables, and this database now holds live WhatsApp leads. Use a server-side migration against a snapshot instead.',
+    );
   }, []);
 
   const store: AdminStore = {

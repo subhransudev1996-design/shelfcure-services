@@ -6,7 +6,12 @@ function serviceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Missing Supabase server env vars');
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // db.schema must match src/lib/supabase/client.ts — the panel's tables
+  // live in `app`, not `public` (public belongs to the WhatsApp automation).
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    db: { schema: 'app' },
+  });
 }
 
 /** Any active staff role can use this — Leads access is already scoped by RLS, this just brokers the Gemini call. */

@@ -137,7 +137,7 @@ export default function ClientsPage() {
                     </Link>
                   </td>
                   <td className={styles.cellMono}>{formatINRCompact(s.billed)}</td>
-                  <td className={styles.cellMono} style={{ color: 'var(--color-neon-green)' }}>
+                  <td className={styles.cellMono} style={{ color: "var(--success)" }}>
                     {formatINRCompact(s.received)}
                   </td>
                   <td><StatusBadge status={client.status} /></td>

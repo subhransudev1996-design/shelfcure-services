@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/CustomCursor/CustomCursor";
 import { Agentation } from "agentation";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -16,20 +15,15 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 
+// Internal tool: no marketing copy, no Open Graph, and explicitly not indexed.
 export const metadata: Metadata = {
-  title: "ShelfCure | The Digital Nervous System for Healthcare",
-  description: "Rebuilding healthcare operations for the AI era. ShelfCure is a futuristic operating ecosystem connecting pharmacies, hospitals, diagnostics, and distribution networks with real-time AI and automated workflow infrastructure.",
-  keywords: ["ShelfCure", "healthcare operating system", "pharmacy management software", "hospital management", "medical AI", "healthcare distribution", "india healthcare"],
-  openGraph: {
-    title: "ShelfCure | The Digital Nervous System for Healthcare",
-    description: "Rebuilding healthcare operations for the AI era. ShelfCure is a futuristic operating ecosystem connecting pharmacies, hospitals, diagnostics, and distribution networks.",
-    type: "website",
-    locale: "en_US",
-  },
+  title: "Cognera Admin",
+  description: "Internal operations panel.",
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050816",
+  themeColor: "#030804",
   width: "device-width",
   initialScale: 1,
 };
@@ -42,22 +36,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${spaceGrotesk.variable}`}>
       <body>
-        {/* Custom cursor element */}
-        <CustomCursor />
-        
-        {/* Persistent Futuristic Background System */}
-        <div className="ambient-bg">
-          <div className="grid-overlay" />
-          <div className="glow-mesh-1" />
-          <div className="glow-mesh-2" />
-          <div className="glow-mesh-3" />
-        </div>
-
-        {/* Content Wrapper */}
-        <div style={{ position: "relative", zIndex: 1 }}>
-          {children}
-        </div>
-
+        {children}
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>

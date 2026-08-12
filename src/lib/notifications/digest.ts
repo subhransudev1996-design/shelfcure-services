@@ -17,13 +17,13 @@ function escapeHtml(s: string): string {
 
 function section(title: string, rows: string[][], emptyMessage: string): string {
   if (rows.length === 0) {
-    return `<h2 style="font-size:15px;margin:24px 0 6px;color:#0f172a;">${title}</h2>
-      <p style="color:#64748b;font-size:13px;margin:0;">${emptyMessage}</p>`;
+    return `<h2 style="font-size:15px;margin:24px 0 6px;color:#0a1c0d;">${title}</h2>
+      <p style="color:#5c6b60;font-size:13px;margin:0;">${emptyMessage}</p>`;
   }
   const body = rows
-    .map((r) => `<tr>${r.map((c) => `<td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#0f172a;">${c}</td>`).join('')}</tr>`)
+    .map((r) => `<tr>${r.map((c) => `<td style="padding:6px 10px;border-bottom:1px solid #dfe6e0;font-size:13px;color:#0a1c0d;">${c}</td>`).join('')}</tr>`)
     .join('');
-  return `<h2 style="font-size:15px;margin:24px 0 6px;color:#0f172a;">${title}</h2>
+  return `<h2 style="font-size:15px;margin:24px 0 6px;color:#0a1c0d;">${title}</h2>
     <table style="width:100%;border-collapse:collapse;">${body}</table>`;
 }
 
@@ -69,14 +69,14 @@ export function buildDailyDigest(data: DailyDigestData, staff: Staff[]): { subje
     ]);
 
   const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;">
-    <h1 style="font-size:18px;margin:0 0 4px;color:#0f172a;">ShelfCure Daily Ops Digest</h1>
-    <p style="color:#64748b;font-size:13px;margin:0 0 8px;">${formatDate(today)}</p>
+    <h1 style="font-size:18px;margin:0 0 4px;color:#0a1c0d;">Cognera Daily Ops Digest</h1>
+    <p style="color:#5c6b60;font-size:13px;margin:0 0 8px;">${formatDate(today)}</p>
     ${section('Follow-ups Due', followUpRows, 'No follow-ups due today or overdue.')}
     ${section('Payments Overdue', paymentRows, 'No overdue payments.')}
     ${section('AMC Renewals Due', amcRows, 'No AMC renewals due in the next 30 days.')}
   </div>`;
 
-  return { subject: `ShelfCure Daily Digest — ${formatDate(today)}`, html };
+  return { subject: `Cognera Daily Digest — ${formatDate(today)}`, html };
 }
 
 /** Weekly business summary: pipeline, win rate, this month's revenue/profit, top campaigns by ROAS. */
@@ -112,11 +112,11 @@ export function buildWeeklyDigest(data: WeeklyDigestData): { subject: string; ht
   ];
 
   const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;">
-    <h1 style="font-size:18px;margin:0 0 4px;color:#0f172a;">ShelfCure Weekly Business Summary</h1>
-    <p style="color:#64748b;font-size:13px;margin:0 0 8px;">Week of ${formatDate(today)}</p>
+    <h1 style="font-size:18px;margin:0 0 4px;color:#0a1c0d;">Cognera Weekly Business Summary</h1>
+    <p style="color:#5c6b60;font-size:13px;margin:0 0 8px;">Week of ${formatDate(today)}</p>
     ${section('This Week at a Glance', kpiRows, '')}
     ${section('Top Campaigns by ROAS', topCampaigns, 'No campaigns with measurable ROAS yet.')}
   </div>`;
 
-  return { subject: `ShelfCure Weekly Summary — ${formatDate(today)}`, html };
+  return { subject: `Cognera Weekly Summary — ${formatDate(today)}`, html };
 }

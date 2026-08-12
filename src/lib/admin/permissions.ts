@@ -4,7 +4,8 @@ export type Module =
   | 'dashboard' | 'leads' | 'clients' | 'projects'
   | 'quotations' | 'invoices' | 'revenue' | 'investments'
   | 'staff' | 'settings' | 'my-tasks' | 'campaigns'
-  | 'meetings' | 'requirements' | 'bugs' | 'my-bugs' | 'reports' | 'tickets';
+  | 'meetings' | 'requirements' | 'bugs' | 'my-bugs' | 'reports' | 'tickets'
+  | 'inbox' | 'alerts' | 'knowledge';
 
 type AccessLevel = 'full' | 'read' | 'none';
 
@@ -16,6 +17,17 @@ const MODULE_ACCESS: Record<Module, { full: StaffRole[]; readOnly?: StaffRole[] 
   // Deeper-dive companion to the dashboard — same access tier.
   reports: { full: ['admin', 'finance'] },
   leads: { full: ['admin', 'sales-manager', 'telecaller'] },
+  // WhatsApp inbox. Same roles as Leads: a telecaller has to be able to reply
+  // to the lead they're assigned. Row scoping (admin/sales-manager see every
+  // thread, everyone else only their assigned ones) is enforced in the
+  // app.v_conversations view, not here.
+  inbox: { full: ['admin', 'sales-manager', 'telecaller'] },
+  // Handover alert numbers. Admin-only: these decide who gets paged, and a
+  // telecaller quietly adding their own number would reroute escalations.
+  alerts: { full: ['admin'] },
+  // AI knowledge base. Sales-manager included: they hear the questions the AI
+  // cannot answer, so they are the ones who should be writing the answers.
+  knowledge: { full: ['admin', 'sales-manager'] },
   campaigns: { full: ['admin', 'sales-manager'], readOnly: ['finance'] },
   meetings: { full: ['admin', 'sales-manager', 'project-manager'] },
   requirements: { full: ['admin', 'sales-manager', 'project-manager'] },
@@ -62,6 +74,9 @@ export function moduleForPath(pathname: string): Module {
   const segment = pathname.split('/')[2] ?? '';
   const map: Record<string, Module> = {
     '': 'dashboard',
+    inbox: 'inbox',
+    alerts: 'alerts',
+    knowledge: 'knowledge',
     leads: 'leads',
     campaigns: 'campaigns',
     meetings: 'meetings',

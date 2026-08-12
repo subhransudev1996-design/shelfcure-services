@@ -59,8 +59,8 @@ export default function ConversionReportPage() {
             </tbody>
           </table>
         </div>
-        <p style={{ fontSize: '0.85rem', marginTop: 16, marginBottom: 0, color: 'var(--color-silver)' }}>
-          Win rate (won ÷ won+lost): <strong style={{ color: '#fff' }}>{winRate}%</strong>
+        <p style={{ fontSize: '0.85rem', marginTop: 16, marginBottom: 0, color: 'var(--text-secondary)' }}>
+          Win rate (won ÷ won+lost): <strong style={{ color: "var(--text-primary)" }}>{winRate}%</strong>
         </p>
       </div>
     </div>

@@ -7,212 +7,48 @@
   padding: 0;
 }
 
-/* Hide the native cursor only when the custom cursor is active (added by
-   CustomCursor on non-touch devices). Touch/hybrid devices keep their cursor. */
-body.custom-cursor-active,
-body.custom-cursor-active * {
-  cursor: none;
-}
-
 html, body {
   width: 100%;
   min-height: 100vh;
-  background-color: var(--color-black);
-  color: var(--color-silver);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
   font-family: var(--font-body);
   /* `clip` (not `hidden`) prevents horizontal scroll without making the root a
-     scroll container — `hidden` here stops the fixed header's backdrop-filter
-     from re-blurring page content as it scrolls underneath. */
+     scroll container. */
   overflow-x: clip;
-  scroll-behavior: smooth;
 }
 
-/* Custom Selection */
 ::selection {
-  background: rgba(0, 255, 178, 0.2);
-  color: var(--color-neon-green);
+  background: rgba(var(--accent-rgb), 0.25);
+  color: var(--text-primary);
 }
 
-/* Custom Scrollbar - Sleek and Transparent */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-black);
+  background: var(--bg-primary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-dark-blue);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-  border: 2px solid var(--color-black);
+  border: 2px solid var(--bg-primary);
   transition: background 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-purple);
+  background: rgba(255, 255, 255, 0.22);
 }
 
-/* Ambient Background System */
-.ambient-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background-color: var(--color-black);
+button {
+  cursor: pointer;
+  font-family: inherit;
 }
 
-/* Interactive Futuristic Grid Overlay */
-.grid-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 50px 50px;
-  background-position: center center;
-  mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
-  opacity: 0.85;
-}
-
-/* Holographic Floating Gradients */
-.glow-mesh-1, .glow-mesh-2, .glow-mesh-3 {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.18;
-  pointer-events: none;
-  transition: transform 0.5s ease-out;
-}
-
-.glow-mesh-1 {
-  top: -10%;
-  right: 10%;
-  width: 50vw;
-  height: 50vw;
-  background: radial-gradient(circle, var(--color-cyan) 0%, transparent 70%);
-  animation: floatElement 25s infinite alternate ease-in-out;
-}
-
-.glow-mesh-2 {
-  bottom: 10%;
-  left: -10%;
-  width: 60vw;
-  height: 60vw;
-  background: radial-gradient(circle, var(--color-purple) 0%, transparent 70%);
-  animation: floatElement 30s infinite alternate-reverse ease-in-out;
-}
-
-.glow-mesh-3 {
-  top: 40%;
-  right: -20%;
-  width: 45vw;
-  height: 45vw;
-  background: radial-gradient(circle, var(--color-electric-blue) 0%, transparent 70%);
-  animation: floatElement 20s infinite alternate ease-in-out;
-}
-
-/* Glassmorphism Card Utility */
-.glass-panel {
-  background: rgba(8, 17, 32, 0.45);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-glass-border);
-  border-radius: 16px;
-  box-shadow: var(--glow-glass);
-  transition: border-color var(--transition-medium), box-shadow var(--transition-medium);
-}
-
-.glass-panel:hover {
-  border-color: var(--color-glass-border-active);
-  box-shadow: var(--glow-glass), 0 0 20px rgba(0, 217, 255, 0.08);
-}
-
-/* Premium Button Effects */
-.btn-primary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px 28px;
-  background: linear-gradient(135deg, var(--color-cyan) 0%, var(--color-electric-blue) 100%);
-  color: var(--color-black);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 8px;
-  overflow: hidden;
-  z-index: 1;
-  box-shadow: var(--glow-blue);
-  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--color-neon-green) 0%, var(--color-cyan) 100%);
-  opacity: 0;
-  z-index: -1;
-  transition: opacity var(--transition-medium) ease;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--glow-cyan), var(--glow-green);
-}
-
-.btn-primary:hover::before {
-  opacity: 1;
-}
-
-.btn-secondary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px 28px;
-  background: var(--color-glass-white);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: 1px solid var(--color-glass-border);
-  border-radius: 8px;
-  overflow: hidden;
-  transition: border-color var(--transition-medium), background var(--transition-medium), transform var(--transition-fast);
-}
-
-.btn-secondary:hover {
-  border-color: var(--color-cyan);
-  background: rgba(0, 217, 255, 0.03);
-  transform: translateY(-2px);
-}
-
-/* ECG / Pulse wave effects */
-.ecg-line {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  animation: drawPulse 4s infinite linear;
-}
-
-@keyframes drawPulse {
-  to {
-    stroke-dashoffset: 0;
-  }
+a {
+  color: inherit;
 }

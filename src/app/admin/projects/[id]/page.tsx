@@ -326,7 +326,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       {project.description && (
         <div className={`${styles.card} ${styles.sectionGap}`}>
           <div className={styles.cardTitle}>About this project</div>
-          <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)' }}>{project.description}</p>
+          <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>{project.description}</p>
         </div>
       )}
 

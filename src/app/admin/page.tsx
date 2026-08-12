@@ -104,9 +104,11 @@ export default function AdminDashboard() {
       </div>
 
       <div className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
+        {/* The dashboard's single accent element: revenue is the headline
+            metric, so it is the one card allowed to carry brand green. */}
+        <div className={styles.kpiCardFeature}>
           <div className={styles.kpiLabel}><TrendingUp size={13} /> Total Revenue</div>
-          <div className={`${styles.kpiValue} ${styles.kpiCyan}`}>{formatINRCompact(stats.totalRevenue)}</div>
+          <div className={styles.kpiValue}>{formatINRCompact(stats.totalRevenue)}</div>
           <div className={styles.kpiHint}>{formatINRCompact(stats.outstanding)} pending / overdue</div>
         </div>
         <div className={styles.kpiCard}>
@@ -156,8 +158,10 @@ export default function AdminDashboard() {
           <div className={styles.cardTitle}>
             Revenue vs Investments — last 6 months
             <span className={styles.chartLegend}>
-              <span><span className={styles.legendDot} style={{ background: 'var(--color-cyan)' }} />Revenue</span>
-              <span><span className={styles.legendDot} style={{ background: 'var(--color-purple)' }} />Investment</span>
+              {/* Matches .barRevenue / .barExpense — accent for the series that
+                  matters, neutral for its counterweight. */}
+              <span><span className={styles.legendDot} style={{ background: 'var(--accent)' }} />Revenue</span>
+              <span><span className={styles.legendDot} style={{ background: 'rgba(255,255,255,0.34)' }} />Investment</span>
             </span>
           </div>
           <div className={styles.barChart}>
@@ -259,7 +263,7 @@ export default function AdminDashboard() {
                   <td><StatusBadge status={proj.status} /></td>
                   <td className={styles.cellMono}>{formatINRCompact(received)}</td>
                   <td className={styles.cellMono}>{formatINRCompact(invested)}</td>
-                  <td className={styles.cellMono} style={{ color: profit >= 0 ? 'var(--color-neon-green)' : '#FF8FA3' }}>
+                  <td className={styles.cellMono} style={{ color: profit >= 0 ? "var(--success)" : 'var(--danger)' }}>
                     {formatINRCompact(profit)}
                   </td>
                   <td>

@@ -181,7 +181,7 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}>Outstanding</div>
-          <div className={styles.kpiValue} style={{ color: finance.outstanding ? '#FCD34D' : undefined }}>
+          <div className={styles.kpiValue} style={{ color: finance.outstanding ? 'var(--warning)' : undefined }}>
             {formatINRCompact(finance.outstanding)}
           </div>
         </div>
@@ -192,20 +192,20 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
           <div className={styles.cardTitle}>Contact Information</div>
           <div className={styles.statRow}>
             <span style={{ color: 'rgba(203,213,225,0.55)' }}><Mail size={12} style={{ marginRight: 6, verticalAlign: -1 }} />Email</span>
-            <span style={{ color: '#fff' }}>{client.email || '—'}</span>
+            <span style={{ color: "var(--text-primary)" }}>{client.email || '—'}</span>
           </div>
           <div className={styles.statRow}>
             <span style={{ color: 'rgba(203,213,225,0.55)' }}><Phone size={12} style={{ marginRight: 6, verticalAlign: -1 }} />Phone</span>
-            <span style={{ color: '#fff' }} className={styles.cellMono}>{client.phone || '—'}</span>
+            <span style={{ color: "var(--text-primary)" }} className={styles.cellMono}>{client.phone || '—'}</span>
           </div>
           <div className={styles.statRow}>
             <span style={{ color: 'rgba(203,213,225,0.55)' }}><MapPin size={12} style={{ marginRight: 6, verticalAlign: -1 }} />City</span>
-            <span style={{ color: '#fff' }}>{client.city || '—'}</span>
+            <span style={{ color: "var(--text-primary)" }}>{client.city || '—'}</span>
           </div>
           {originLead && (
             <div className={styles.statRow}>
               <span style={{ color: 'rgba(203,213,225,0.55)' }}>Origin</span>
-              <Link href={`/admin/leads/${originLead.id}`} className={styles.rowLink} style={{ color: 'var(--color-cyan)' }}>
+              <Link href={`/admin/leads/${originLead.id}`} className={styles.rowLink} style={{ color: 'var(--accent-soft)' }}>
                 Converted from lead <ArrowUpRight size={11} style={{ verticalAlign: -1 }} />
               </Link>
             </div>
@@ -215,7 +215,7 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
         <div className={styles.card} style={{ alignSelf: 'start' }}>
           <div className={styles.cardTitle}>Notes</div>
           {client.notes
-            ? <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--color-silver)', whiteSpace: 'pre-wrap' }}>{client.notes}</p>
+            ? <p style={{ fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{client.notes}</p>
             : <div className={styles.emptyState}>No notes yet.</div>}
         </div>
       </div>
@@ -224,7 +224,7 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
         <div className={styles.cardTitle}>Portal Access</div>
         {!portalLogin ? (
           <>
-            <p style={{ fontSize: '0.85rem', color: 'var(--color-silver)', marginBottom: 12 }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
               This client doesn&apos;t have a /portal login yet.
             </p>
             <button type="button" className={styles.btnPrimary} onClick={openInvite}>
@@ -288,7 +288,7 @@ export default function ClientViewPage({ params }: { params: Promise<{ id: strin
                     <td><StatusBadge status={p.status} /></td>
                     <td className={styles.cellMono}>{formatINRCompact(p.budget)}</td>
                     <td className={styles.cellMono}>{formatINRCompact(f.received)}</td>
-                    <td className={styles.cellMono} style={{ color: profit >= 0 ? 'var(--color-neon-green)' : '#FF8FA3' }}>
+                    <td className={styles.cellMono} style={{ color: profit >= 0 ? "var(--success)" : 'var(--danger)' }}>
                       {formatINRCompact(profit)}
                     </td>
                     <td>

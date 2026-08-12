@@ -48,7 +48,7 @@ export default function PnlReportPage() {
                   <td>{r.label}</td>
                   <td className={styles.cellMono}>{formatINRCompact(r.revenue)}</td>
                   <td className={styles.cellMono}>{formatINRCompact(r.invested)}</td>
-                  <td className={styles.cellMono} style={{ color: r.profit >= 0 ? 'var(--color-neon-green)' : '#FF8FA3' }}>
+                  <td className={styles.cellMono} style={{ color: r.profit >= 0 ? "var(--success)" : 'var(--danger)' }}>
                     {formatINRCompact(r.profit)}
                   </td>
                 </tr>

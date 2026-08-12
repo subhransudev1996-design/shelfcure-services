@@ -15,7 +15,22 @@ if (!url || !key) {
   );
 }
 
+/**
+ * The panel's tables live in the `app` schema, not `public`.
+ *
+ * This database is shared with the live WhatsApp automation, which owns
+ * `public` — 42 tables, 15 functions and 14 views that the Cloud API webhook
+ * and the cron runners depend on. Seven table names collide outright
+ * (leads, clients, projects, payments, meetings, invoices, tasks), and
+ * `public.is_admin()` already exists there reading from `profiles` rather
+ * than `staff`.
+ *
+ * Putting the panel in its own schema means neither side can quietly
+ * overwrite the other. Do not remove this — every query in the app silently
+ * hits the wrong tables without it.
+ */
 export const supabase = createClient(
   url || 'https://placeholder.supabase.co',
   key || 'placeholder-key',
+  { db: { schema: 'app' } },
 );

@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Activity, Lock, Mail } from 'lucide-react';
+import Image from 'next/image';
+import { Lock, Mail } from 'lucide-react';
 import { login, logout, fetchMyProfile } from '@/lib/admin/store';
 import styles from '../admin.module.css';
 
@@ -34,17 +35,23 @@ export default function AdminLoginPage() {
     if (profile.role !== 'admin') {
       await logout();
       setBusy(false);
-      setError('This panel is for admins only. Staff members can sign in on the ShelfCure Leads mobile app.');
+      setError('This panel is for admins only. Staff members can sign in on the Cognera Leads mobile app.');
       return;
     }
     router.replace('/admin');
   };
 
   return (
-    <div className={styles.loginWrap}>
+    <div className={`adminShell ${styles.loginWrap}`}>
       <div className={styles.loginCard} style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-        <span className={styles.logoMark}><Activity size={18} /></span>
-        <h1 className={styles.loginTitle}>ShelfCure Admin</h1>
+        <Image
+          src="/brand/cognera-lockup-horizontal.png"
+          alt="Cognera"
+          width={158}
+          height={36}
+          priority
+        />
+        <h1 className={styles.loginTitle}>Cognera Admin</h1>
         <p className={styles.loginSub}>Sign in to manage leads, clients, projects &amp; finance.</p>
 
         {error && <div className={styles.loginError}>{error}</div>}
@@ -61,7 +68,7 @@ export default function AdminLoginPage() {
               className={styles.input}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@shelfcure.com"
+              placeholder="you@cognera.in"
               autoComplete="username"
               required
             />
@@ -90,7 +97,8 @@ export default function AdminLoginPage() {
         </form>
 
         <div className={styles.loginHint}>
-          Accounts are managed in Supabase Auth. Default admin: <code>admin@shelfcure.com</code> / <code>shelfcure@2026</code> — change this password in the Supabase dashboard.
+          Accounts are managed in Supabase Auth. Contact your administrator if you
+          need access or a password reset.
         </div>
       </div>
     </div>

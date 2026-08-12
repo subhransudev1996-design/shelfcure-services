@@ -17,6 +17,14 @@ export type LeadSource =
   | 'linkedin'
   | 'cold-outreach'
   | 'event'
+  // Added when the WhatsApp pipeline started feeding this panel. Without
+  // these two, every lead arriving from the Cloud API webhook collapsed to
+  // 'other' — which silently destroys the ad attribution the whole Meta
+  // campaign is measured on. 'meta-ads' means the lead clicked a
+  // click-to-WhatsApp ad (the webhook's `referral` payload); 'whatsapp'
+  // means they messaged the business number directly.
+  | 'meta-ads'
+  | 'whatsapp'
   | 'other';
 
 export type FollowUpOutcome =

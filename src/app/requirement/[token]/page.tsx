@@ -14,10 +14,10 @@ const card: React.CSSProperties = {
   margin: '64px auto',
   padding: '40px',
   borderRadius: 18,
-  background: 'var(--color-glass-white)',
-  border: '1px solid var(--color-glass-border)',
-  boxShadow: 'var(--glow-glass)',
-  color: '#fff',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  boxShadow: 'var(--shadow-card)',
+  color: 'var(--text-primary)',
   fontFamily: 'var(--font-body)',
 };
 
@@ -68,7 +68,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
     return (
       <div style={{ ...card, textAlign: 'center' }}>
         <Loader2 size={28} />
-        <p style={{ marginTop: 14, color: 'var(--color-silver)' }}>Loading the document…</p>
+        <p style={{ marginTop: 14, color: 'var(--text-secondary)' }}>Loading the document…</p>
       </div>
     );
   }
@@ -78,7 +78,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
       <div style={{ ...card, textAlign: 'center' }}>
         <XCircle size={32} color="#FF8FA3" />
         <h2 style={{ marginTop: 14 }}>Document unavailable</h2>
-        <p style={{ color: 'var(--color-silver)' }}>{state.message}</p>
+        <p style={{ color: 'var(--text-secondary)' }}>{state.message}</p>
       </div>
     );
   }
@@ -89,12 +89,12 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
     <div style={card}>
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-headings)' }}>ShelfCure Services</h1>
-        <p style={{ color: 'var(--color-silver)', marginTop: 6 }}>
+        <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
           {req.title}{subjectName ? ` — ${subjectName}` : ''} · Version {req.versionNumber}
         </p>
       </div>
 
-      <div style={{ whiteSpace: 'pre-wrap', fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--color-silver)' }}>
+      <div style={{ whiteSpace: 'pre-wrap', fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>
         {req.content}
       </div>
 
@@ -107,7 +107,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
               onClick={() => respond('approve')}
               style={{
                 padding: '12px 28px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: 'var(--color-neon-green)', color: '#04140C', fontWeight: 700, fontSize: '0.95rem',
+                background: 'var(--accent)', color: '#04140C', fontWeight: 700, fontSize: '0.95rem',
               }}
             >
               Approve
@@ -127,15 +127,15 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
         )}
         {req.status === 'sent' && requestingChanges && (
           <div style={{ textAlign: 'left' }}>
-            <label style={{ fontSize: '0.85rem', color: 'var(--color-silver)' }}>What needs to change?</label>
+            <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>What needs to change?</label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={4}
               style={{
                 width: '100%', marginTop: 8, padding: 10, borderRadius: 8,
-                background: 'rgba(255,255,255,0.04)', border: '1px solid var(--color-glass-border)',
-                color: '#fff', fontFamily: 'inherit', fontSize: '0.9rem',
+                background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)',
+                color: 'var(--text-primary)', fontFamily: 'inherit', fontSize: '0.9rem',
               }}
             />
             <div style={{ display: 'flex', gap: 14, justifyContent: 'center', marginTop: 16 }}>
@@ -145,7 +145,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
                 onClick={() => respond('request-changes')}
                 style={{
                   padding: '12px 28px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                  background: '#FCD34D', color: '#04140C', fontWeight: 700, fontSize: '0.95rem',
+                  background: 'var(--warning)', color: '#1a1204', fontWeight: 700, fontSize: '0.95rem',
                 }}
               >
                 Submit
@@ -155,7 +155,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
                 onClick={() => setRequestingChanges(false)}
                 style={{
                   padding: '12px 28px', borderRadius: 10, cursor: 'pointer',
-                  background: 'transparent', color: 'var(--color-silver)', border: '1px solid var(--color-glass-border)', fontWeight: 600, fontSize: '0.95rem',
+                  background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.95rem',
                 }}
               >
                 Cancel
@@ -164,7 +164,7 @@ export default function ClientRequirementPage({ params }: { params: Promise<{ to
           </div>
         )}
         {req.status === 'approved' && (
-          <div style={{ color: 'var(--color-neon-green)' }}>
+          <div style={{ color: 'var(--accent)' }}>
             <CheckCircle2 size={32} />
             <p style={{ marginTop: 10 }}>Thank you — you&apos;ve approved this version. Our team will proceed accordingly.</p>
           </div>

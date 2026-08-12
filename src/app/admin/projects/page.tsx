@@ -174,7 +174,7 @@ export default function ProjectsPage() {
                   <td className={styles.cellMono}>{formatINRCompact(project.budget)}</td>
                   <td className={styles.cellMono}>{formatINRCompact(f.received)}</td>
                   <td className={styles.cellMono}>{formatINRCompact(f.invested)}</td>
-                  <td className={styles.cellMono} style={{ color: profit >= 0 ? 'var(--color-neon-green)' : '#FF8FA3' }}>
+                  <td className={styles.cellMono} style={{ color: profit >= 0 ? "var(--success)" : 'var(--danger)' }}>
                     {formatINRCompact(profit)}
                   </td>
                   <td>

@@ -90,7 +90,7 @@ export default function MyBugsPage() {
             {active.description && (
               <div className={styles.formFieldFull}>
                 <label className={styles.formLabel}>Description</label>
-                <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--color-silver)' }}>{active.description}</p>
+                <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>{active.description}</p>
               </div>
             )}
             <div className={styles.formField}>

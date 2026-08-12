@@ -1,0 +1,106 @@
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
+.table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.table td { padding: 9px 8px; border-bottom: 1px solid var(--border); }
+.rowOff { opacity: 0.5; }
+.mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; }
+
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 720px) { .addRow { grid-template-columns: 1fr; } }
+
+.input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  background: transparent;
+  color: inherit;
+}
+
+.textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+}
+
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.hint { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.5; }
+
+.checkRow { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+
+.details { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  user-select: none;
+}
+.summary:hover { color: inherit; }
+
+.warn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.warnList { margin: 6px 0 0; padding-left: 18px; }
+.warnFoot { margin: 8px 0 0; font-size: 12px; opacity: 0.9; }
+
+.err {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}

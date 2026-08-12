@@ -1,0 +1,119 @@
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.input, .textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13.5px;
+  background: transparent;
+  color: inherit;
+}
+.textarea { resize: vertical; line-height: 1.55; }
+
+.hint { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.5; }
+
+.actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+.listHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+}
+.itemOff { opacity: 0.5; }
+
+.itemTop { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+
+.cat {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--neutral-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* "Not searchable" — a warning about content the AI cannot reach */
+.pillWarn {
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid var(--warning-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.pillUsed {
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.q { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.a { font-size: 13px; color: var(--text-muted); line-height: 1.55; white-space: pre-wrap; }
+
+.warn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.err {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+@keyframes kbSpin { to { transform: rotate(360deg); } }
+.spin { animation: kbSpin 0.8s linear infinite; }

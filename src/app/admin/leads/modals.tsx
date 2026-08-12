@@ -187,7 +187,7 @@ export function LeadFormModal({ lead, onClose }: { lead: Lead | null; onClose: (
           {LEAD_EXTRA_SECTIONS.map((section) => (
             <React.Fragment key={section.title}>
               <div className={styles.formFieldFull} style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 14, marginTop: 4 }}>
-                <span className={styles.formLabel} style={{ color: 'var(--color-cyan)' }}>{section.title}</span>
+                <span className={styles.formLabel} style={{ color: 'var(--accent-soft)' }}>{section.title}</span>
               </div>
               {section.fields.map((f) => (
                 <div key={f.key} className={f.full ? styles.formFieldFull : styles.formField}>
@@ -241,7 +241,7 @@ export function FollowUpModal({ lead, onClose }: { lead: Lead; onClose: () => vo
           {lead.followUps.map((f) => (
             <div className={styles.statRow} key={f.id} style={{ alignItems: 'flex-start', gap: 12 }}>
               <div style={{ minWidth: 0 }}>
-                <span className={styles.cellMono} style={{ fontSize: '0.78rem', color: '#fff' }}>{formatDate(f.date)}</span>
+                <span className={styles.cellMono} style={{ fontSize: '0.78rem', color: "var(--text-primary)" }}>{formatDate(f.date)}</span>
                 {f.note && <span className={styles.cellSub}>{f.note}</span>}
               </div>
               <StatusBadge status={f.outcome} />

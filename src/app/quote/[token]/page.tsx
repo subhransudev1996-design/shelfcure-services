@@ -15,14 +15,14 @@ const card: React.CSSProperties = {
   margin: '64px auto',
   padding: '40px',
   borderRadius: 18,
-  background: 'var(--color-glass-white)',
-  border: '1px solid var(--color-glass-border)',
-  boxShadow: 'var(--glow-glass)',
-  color: '#fff',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  boxShadow: 'var(--shadow-card)',
+  color: 'var(--text-primary)',
   fontFamily: 'var(--font-body)',
 };
 
-const rowStyle: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.92rem', color: 'var(--color-silver)' };
+const rowStyle: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.92rem', color: 'var(--text-secondary)' };
 
 export default function ClientQuotePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -63,7 +63,7 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
     return (
       <div style={{ ...card, textAlign: 'center' }}>
         <Loader2 size={28} />
-        <p style={{ marginTop: 14, color: 'var(--color-silver)' }}>Loading your quotation…</p>
+        <p style={{ marginTop: 14, color: 'var(--text-secondary)' }}>Loading your quotation…</p>
       </div>
     );
   }
@@ -73,7 +73,7 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
       <div style={{ ...card, textAlign: 'center' }}>
         <XCircle size={32} color="#FF8FA3" />
         <h2 style={{ marginTop: 14 }}>Quotation unavailable</h2>
-        <p style={{ color: 'var(--color-silver)' }}>{state.message}</p>
+        <p style={{ color: 'var(--text-secondary)' }}>{state.message}</p>
       </div>
     );
   }
@@ -84,12 +84,12 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
     <div style={card}>
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-headings)' }}>ShelfCure Services</h1>
-        <p style={{ color: 'var(--color-silver)', marginTop: 6 }}>Quotation {quote.quoteNo}{leadName ? ` for ${leadName}` : ''}</p>
+        <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>Quotation {quote.quoteNo}{leadName ? ` for ${leadName}` : ''}</p>
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 20 }}>
         <thead>
-          <tr style={{ textAlign: 'left', fontSize: '0.78rem', color: 'var(--color-silver)', textTransform: 'uppercase' }}>
+          <tr style={{ textAlign: 'left', fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
             <th style={{ padding: '6px 4px' }}>Description</th>
             <th style={{ padding: '6px 4px', textAlign: 'right' }}>Qty</th>
             <th style={{ padding: '6px 4px', textAlign: 'right' }}>Unit Price</th>
@@ -98,7 +98,7 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
         </thead>
         <tbody>
           {quote.items.map((item, idx) => (
-            <tr key={idx} style={{ borderTop: '1px solid var(--color-glass-border)' }}>
+            <tr key={idx} style={{ borderTop: '1px solid var(--border)' }}>
               <td style={{ padding: '8px 4px' }}>{item.description}</td>
               <td style={{ padding: '8px 4px', textAlign: 'right' }}>{item.qty}</td>
               <td style={{ padding: '8px 4px', textAlign: 'right' }}>{formatINR(item.unitPrice)}</td>
@@ -112,15 +112,15 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
         <div style={rowStyle}><span>Subtotal</span><span>{formatINR(quote.subtotal)}</span></div>
         {quote.discount > 0 && <div style={rowStyle}><span>Discount</span><span>-{formatINR(quote.discount)}</span></div>}
         <div style={rowStyle}><span>GST ({quote.gstRate}%)</span><span>{formatINR(quote.gstAmount)}</span></div>
-        <div style={{ ...rowStyle, color: '#fff', fontWeight: 700, fontSize: '1.05rem', borderTop: '1px solid var(--color-glass-border)', paddingTop: 10 }}>
+        <div style={{ ...rowStyle, color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.05rem', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
           <span>Total</span><span>{formatINR(quote.total)}</span>
         </div>
       </div>
 
       {quote.terms && (
-        <p style={{ marginTop: 20, fontSize: '0.85rem', color: 'var(--color-silver)' }}><strong>Terms:</strong> {quote.terms}</p>
+        <p style={{ marginTop: 20, fontSize: '0.85rem', color: 'var(--text-secondary)' }}><strong>Terms:</strong> {quote.terms}</p>
       )}
-      <p style={{ fontSize: '0.8rem', color: 'var(--color-silver)' }}>Valid until {formatDate(quote.validUntil)}</p>
+      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Valid until {formatDate(quote.validUntil)}</p>
 
       <div style={{ marginTop: 28, textAlign: 'center' }}>
         {quote.status === 'sent' && (
@@ -131,7 +131,7 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
               onClick={() => respond('accept')}
               style={{
                 padding: '12px 28px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: 'var(--color-neon-green)', color: '#04140C', fontWeight: 700, fontSize: '0.95rem',
+                background: 'var(--accent)', color: '#04140C', fontWeight: 700, fontSize: '0.95rem',
               }}
             >
               Accept Quotation
@@ -150,7 +150,7 @@ export default function ClientQuotePage({ params }: { params: Promise<{ token: s
           </div>
         )}
         {quote.status === 'accepted' && (
-          <div style={{ color: 'var(--color-neon-green)' }}>
+          <div style={{ color: 'var(--accent)' }}>
             <CheckCircle2 size={32} />
             <p style={{ marginTop: 10 }}>Thank you — you&apos;ve accepted this quotation. Our team will reach out shortly to get started.</p>
           </div>
