@@ -389,7 +389,9 @@ export const SEED_DATA: AdminData = {
     {
       id: 'meeting_01', leadId: 'lead_03', projectId: '',
       title: 'Technical Scoping — OPD Scheduling Platform',
-      date: '2026-06-12', mode: 'video-call',
+      scheduledAt: '2026-06-12T10:00:00+05:30', durationMins: 45,
+      status: 'completed', ownerId: null, bookedBy: 'human',
+      meetLink: '', mode: 'video-call',
       staffAttendees: ['08a34ece-c5cf-4b85-8a70-698de0fb6ac8'],
       externalAttendees: 'IT Head, NovaCare Hospitals',
       recordingUrl: '',
@@ -399,7 +401,9 @@ export const SEED_DATA: AdminData = {
     {
       id: 'meeting_02', leadId: '', projectId: 'proj_01',
       title: 'Sprint Review — OPD + Pharmacy Modules',
-      date: '2026-04-12', mode: 'in-person',
+      scheduledAt: '2026-04-12T15:30:00+05:30', durationMins: 60,
+      status: 'completed', ownerId: null, bookedBy: 'human',
+      meetLink: '', mode: 'in-person',
       staffAttendees: ['08a34ece-c5cf-4b85-8a70-698de0fb6ac8'],
       externalAttendees: 'Dr. Mehul Shah',
       recordingUrl: '',

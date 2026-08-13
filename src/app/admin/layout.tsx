@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, Briefcase, FolderKanban, TrendingUp,
   Wallet, Settings, LogOut, AlertTriangle, UserCog,
   Menu, X, FileText, Receipt, ShieldAlert, ListChecks, Megaphone, Video, ClipboardList, Bug, BarChart3, LifeBuoy,
-  MessageSquare, BellRing, BookOpen,
+  MessageSquare, BellRing, BookOpen, CalendarClock,
   type LucideIcon,
 } from 'lucide-react';
 import { AdminProvider, logout, useAdmin } from '@/lib/admin/store';
@@ -36,6 +36,7 @@ const NAV: { section: string; items: { href: string; label: string; icon: Lucide
   ]},
   { section: 'Engagement', items: [
     { href: '/admin/meetings', label: 'Meetings', icon: Video, module: 'meetings' },
+    { href: '/admin/availability', label: 'Availability', icon: CalendarClock, module: 'availability' },
     { href: '/admin/requirements', label: 'Requirements', icon: ClipboardList, module: 'requirements' },
     { href: '/admin/bugs', label: 'Bugs', icon: Bug, module: 'bugs' },
     { href: '/admin/tickets', label: 'Tickets', icon: LifeBuoy, module: 'tickets' },

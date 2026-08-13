@@ -185,7 +185,7 @@ async function fetchAll(): Promise<{ data: AdminData; staff: Staff[]; clientUser
     supabase.from('invoices').select('*').order('createdAt', { ascending: false }),
     supabase.from('tasks').select('*').order('createdAt', { ascending: false }),
     supabase.from('campaigns').select('*').order('createdAt', { ascending: false }),
-    supabase.from('meetings').select('*').order('date', { ascending: false }),
+    supabase.from('meetings').select('*').order('scheduledAt', { ascending: false }),
     supabase.from('requirements').select('*').order('createdAt', { ascending: false }),
     supabase.from('bugs').select('*').order('createdAt', { ascending: false }),
     supabase.from('deliverables').select('*').order('createdAt', { ascending: false }),

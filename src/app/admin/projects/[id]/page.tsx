@@ -10,7 +10,7 @@ import {
   type Deliverable, type DeliverableStatus,
   PAYMENT_STATUSES, INVESTMENT_CATEGORIES, TASK_STATUSES, TASK_PRIORITIES, TASK_ASSIGNABLE_ROLES,
   BUG_SEVERITIES, BUG_STATUSES, DELIVERABLE_STATUSES,
-  labelize, formatINR, formatINRCompact, formatDate, computeProgress, blockingTasks, wouldCreateCycle,
+  labelize, formatINR, formatINRCompact, formatDate, formatDateTimeIst, computeProgress, blockingTasks, wouldCreateCycle,
   taskStatusLabel, resolutionDays,
 } from '@/lib/admin/types';
 import { Modal, StatusBadge } from '../../components';
@@ -95,7 +95,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     [data.tasks, id],
   );
   const projectMeetings = useMemo(
-    () => data.meetings.filter((m) => m.projectId === id).sort((a, b) => b.date.localeCompare(a.date)),
+    () => data.meetings.filter((m) => m.projectId === id).sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt)),
     [data.meetings, id],
   );
   const projectRequirements = useMemo(
@@ -575,7 +575,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             <div className={styles.statRow} key={m.id}>
               <div style={{ minWidth: 0 }}>
                 <span className={styles.cellMain}>{m.title}</span>
-                <span className={styles.cellSub}>{formatDate(m.date)} · {labelize(m.mode)}</span>
+                <span className={styles.cellSub}>{formatDateTimeIst(m.scheduledAt)} · {labelize(m.mode)}</span>
               </div>
             </div>
           ))}

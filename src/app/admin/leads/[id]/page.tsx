@@ -10,7 +10,7 @@ import {
 import { useAdmin } from '@/lib/admin/store';
 import { supabase } from '@/lib/supabase/client';
 import {
-  labelize, formatINRCompact, formatDate, followUpDueState,
+  labelize, formatINRCompact, formatDate, formatDateTimeIst, followUpDueState,
 } from '@/lib/admin/types';
 import { StatusBadge } from '../../components';
 import { LeadFormModal, FollowUpModal, LEAD_EXTRA_SECTIONS } from '../modals';
@@ -108,7 +108,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
 
   const leadMeetings = [...data.meetings]
     .filter((m) => m.leadId === lead.id)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt));
   const leadRequirements = [...data.requirements]
     .filter((r) => r.leadId === lead.id)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -296,7 +296,7 @@ export default function LeadViewPage({ params }: { params: Promise<{ id: string 
             <div className={styles.statRow} key={m.id}>
               <div style={{ minWidth: 0 }}>
                 <span className={styles.cellMain}>{m.title}</span>
-                <span className={styles.cellSub}>{formatDate(m.date)} · {labelize(m.mode)}</span>
+                <span className={styles.cellSub}>{formatDateTimeIst(m.scheduledAt)} · {labelize(m.mode)}</span>
               </div>
             </div>
           ))}

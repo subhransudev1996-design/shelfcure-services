@@ -5,7 +5,7 @@ export type Module =
   | 'quotations' | 'invoices' | 'revenue' | 'investments'
   | 'staff' | 'settings' | 'my-tasks' | 'campaigns'
   | 'meetings' | 'requirements' | 'bugs' | 'my-bugs' | 'reports' | 'tickets'
-  | 'inbox' | 'alerts' | 'knowledge';
+  | 'inbox' | 'alerts' | 'knowledge' | 'availability';
 
 type AccessLevel = 'full' | 'read' | 'none';
 
@@ -28,6 +28,11 @@ const MODULE_ACCESS: Record<Module, { full: StaffRole[]; readOnly?: StaffRole[] 
   // AI knowledge base. Sales-manager included: they hear the questions the AI
   // cannot answer, so they are the ones who should be writing the answers.
   knowledge: { full: ['admin', 'sales-manager'] },
+  // Working hours. Admin-only, because these decide the times the AI offers
+  // leads on its own — anyone who can edit them can silently change what the
+  // business promises. Individual time-off is handled by RLS on
+  // app.availability_blocks, where a person may manage their own.
+  availability: { full: ['admin'] },
   campaigns: { full: ['admin', 'sales-manager'], readOnly: ['finance'] },
   meetings: { full: ['admin', 'sales-manager', 'project-manager'] },
   requirements: { full: ['admin', 'sales-manager', 'project-manager'] },
@@ -77,6 +82,7 @@ export function moduleForPath(pathname: string): Module {
     inbox: 'inbox',
     alerts: 'alerts',
     knowledge: 'knowledge',
+    availability: 'availability',
     leads: 'leads',
     campaigns: 'campaigns',
     meetings: 'meetings',

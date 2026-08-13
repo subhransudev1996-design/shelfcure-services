@@ -446,14 +446,38 @@ export type MeetingMode = 'video-call' | 'phone-call' | 'in-person' | 'other';
 
 export const MEETING_MODES: MeetingMode[] = ['video-call', 'phone-call', 'in-person', 'other'];
 
+export type MeetingStatus = 'scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+
+export const MEETING_STATUSES: MeetingStatus[] =
+  ['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show'];
+
+/** Who created it. AI-booked meetings are the ones worth measuring separately. */
+export type MeetingBookedBy = 'human' | 'ai' | 'lead';
+
 /** A logged meeting; attaches to a Lead OR a Project (never both), or neither for an internal-only meeting. */
 export interface Meeting {
   id: string;
   leadId: string;
   projectId: string;
   title: string;
-  date: string;
+  /**
+   * ISO 8601 instant. Replaced the old date-only `date` string on 13 Aug 2026 —
+   * that column could not express a time, so "Tuesday 3pm" was unrepresentable
+   * and the AI had nothing real to offer a lead.
+   */
+  scheduledAt: string;
+  /**
+   * Maintained by a database trigger from scheduledAt + durationMins.
+   * Optional here because the client never sets it — writing to it is ignored.
+   */
+  endsAt?: string | null;
+  durationMins: number;
+  status: MeetingStatus;
+  /** Staff member the slot belongs to. Drives availability and the no-overlap constraint. */
+  ownerId: string | null;
+  bookedBy: MeetingBookedBy;
   mode: MeetingMode;
+  meetLink: string | null;
   /** Staff ids who attended */
   staffAttendees: string[];
   /** Free-text external attendees (clients don't have logins yet) */
@@ -461,6 +485,45 @@ export interface Meeting {
   recordingUrl: string;
   notes: string;
   createdAt: string;
+  // Server-managed. Set by meeting-reminders, never by the panel.
+  reminder24hSent?: boolean;
+  reminder1hSent?: boolean;
+  // Google Calendar sync — columns exist so that phase is additive, unused today.
+  googleEventId?: string | null;
+  googleCalendarId?: string | null;
+  googleSyncState?: 'not_synced' | 'pending' | 'synced' | 'failed';
+}
+
+/** One weekly working-hours window. Times are local Asia/Kolkata wall-clock. */
+export interface Availability {
+  id: string;
+  staffId: string;
+  /** 0 = Sunday .. 6 = Saturday, matching Postgres extract(dow). */
+  weekday: number;
+  startTime: string;
+  endTime: string;
+  active: boolean;
+  createdAt: string;
+}
+
+/** A one-off busy period. staffId null = applies to everyone (holiday, closure). */
+export interface AvailabilityBlock {
+  id: string;
+  staffId: string | null;
+  startsAt: string;
+  endsAt: string;
+  reason: string | null;
+  source: 'manual' | 'google';
+  externalId: string | null;
+  createdAt: string;
+}
+
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** A free slot returned by app.get_available_slots(). */
+export interface Slot {
+  slot_start: string;
+  slot_end: string;
 }
 
 // ─── Requirements ────────────────────────────────────────────────────────────
@@ -699,6 +762,24 @@ export function formatDate(iso: string): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric',
+  });
+}
+
+/**
+ * Date AND time, always rendered in IST regardless of the viewer's machine.
+ *
+ * Meetings are with leads in India. Formatting them in the browser's own
+ * timezone is how someone reads "3:00 PM" on a laptop still set to another
+ * zone and joins an hour late.
+ */
+export function formatDateTimeIst(iso: string): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric', month: 'short',
+    hour: 'numeric', minute: '2-digit', hour12: true,
   });
 }
 
