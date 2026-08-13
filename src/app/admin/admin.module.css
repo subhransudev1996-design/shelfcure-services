@@ -29,15 +29,8 @@
   padding: 24px 10px;
 }
 
-.sidebarCollapsed .logoText,
-.sidebarCollapsed .logoLockup,
 .sidebarCollapsed .navSection,
 .sidebarCollapsed .navLabel {
-  display: none;
-}
-
-/* Expanded rail shows the lockup; the mark alone would be redundant beside it */
-.sidebar:not(.sidebarCollapsed) .logoMark {
   display: none;
 }
 
@@ -47,8 +40,20 @@
   padding: 11px;
 }
 
-.sidebarCollapsed .sidebarLogo {
-  justify-content: center;
+/* Header row: logo on the left, collapse toggle on the right. Collapsed, the
+   two stack so both still fit the 68px rail. */
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.sidebarCollapsed .sidebarHeader {
+  flex-direction: column;
+  gap: 14px;
   padding: 0 0 16px;
 }
 
@@ -56,12 +61,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 10px 22px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 18px;
+  flex: 1;
+  min-width: 0;
 }
 
+.sidebarCollapsed .sidebarLogo {
+  flex: none;
+  justify-content: center;
+}
+
+/* Expanded shows the lockup; the rail shows the mark alone. Never both — a
+   scaled-down lockup is unreadable at 68px. */
 .logoMark {
+  display: none;
   width: 30px;
   height: 30px;
   object-fit: contain;
@@ -69,9 +81,18 @@
 }
 
 .logoLockup {
+  display: block;
   height: 28px;
   width: auto;
   object-fit: contain;
+}
+
+.sidebarCollapsed .logoMark {
+  display: block;
+}
+
+.sidebarCollapsed .logoLockup {
+  display: none;
 }
 
 .navSection {
@@ -131,23 +152,25 @@
   margin-left: 68px;
 }
 
+/* Sits in the sidebar header. No margin-bottom — the header owns the spacing,
+   and the main column no longer reserves a row for this. */
 .sidebarToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 16px;
-  border-radius: 9px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
   transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .sidebarToggle:hover {
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--border);
   background: var(--surface-hover);
 }
 
@@ -903,7 +926,8 @@
     padding: 20px 10px;
   }
 
-  .logoText,
+  /* Below this width the sidebar is always the 68px rail, so it takes the
+     collapsed treatment regardless of the toggle state. */
   .navSection,
   .navLabel {
     display: none;
@@ -914,9 +938,23 @@
     padding: 11px;
   }
 
+  .logoLockup {
+    display: none;
+  }
+
+  .logoMark {
+    display: block;
+  }
+
+  .sidebarHeader {
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 0 16px;
+  }
+
   .sidebarLogo {
+    flex: none;
     justify-content: center;
-    padding-bottom: 16px;
   }
 
   .main {

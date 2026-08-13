@@ -139,26 +139,42 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         <aside
           className={sidebarOpen ? styles.sidebar : `${styles.sidebar} ${styles.sidebarCollapsed}`}
         >
-          <Link href="/admin" className={styles.sidebarLogo} style={{ textDecoration: 'none' }}>
-            {/* Two images rather than one: the collapsed rail is 68px wide, and
-                a scaled-down lockup would be unreadable there. CSS picks one. */}
-            <Image
-              src="/brand/cognera-mark-two-tone-dark.png"
-              alt=""
-              width={30}
-              height={30}
-              className={styles.logoMark}
-              priority
-            />
-            <Image
-              src="/brand/cognera-lockup-horizontal.png"
-              alt="Cognera"
-              width={132}
-              height={30}
-              className={styles.logoLockup}
-              priority
-            />
-          </Link>
+          {/* The toggle lives in the sidebar header, not the main column. In
+              the main column it sat above every page and cost ~52px of
+              vertical space on every screen for a control that belongs to
+              the sidebar. */}
+          <div className={styles.sidebarHeader}>
+            <Link href="/admin" className={styles.sidebarLogo} style={{ textDecoration: 'none' }}>
+              {/* Two images rather than one: the collapsed rail is 68px wide, and
+                  a scaled-down lockup would be unreadable there. CSS picks one. */}
+              <Image
+                src="/brand/cognera-mark-two-tone-dark.png"
+                alt=""
+                width={30}
+                height={30}
+                className={styles.logoMark}
+                priority
+              />
+              <Image
+                src="/brand/cognera-lockup-horizontal.png"
+                alt="Cognera"
+                width={132}
+                height={30}
+                className={styles.logoLockup}
+                priority
+              />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((open) => !open)}
+              className={styles.sidebarToggle}
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              aria-expanded={sidebarOpen}
+            >
+              {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
+            </button>
+          </div>
 
           {visibleNav.map((group) => (
             <React.Fragment key={group.section}>
@@ -193,15 +209,6 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         <main
           className={sidebarOpen ? styles.main : `${styles.main} ${styles.mainCollapsed}`}
         >
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            className={styles.sidebarToggle}
-            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-          >
-            {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-
           <LoadErrorBanner />
           {hasPageAccess ? children : (
             <div className={styles.card} style={{ textAlign: 'center', padding: 48 }}>
