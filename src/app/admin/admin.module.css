@@ -380,6 +380,33 @@
   font-weight: 400;
 }
 
+/* The latest note, inline on the leads list.
+   Clamped to two lines: a note is context while scanning, not the content of
+   the page, and one long note must not push every other lead off screen. The
+   full text is on the title attribute. */
+.cellNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 4px 7px;
+  border-left: 2px solid var(--border-accent);
+  background: var(--surface-sunken);
+  border-radius: 0 5px 5px 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  max-width: 340px;
+}
+.cellNote svg { flex-shrink: 0; margin-top: 2px; opacity: 0.7; }
+.cellNote span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cellNote strong { font-weight: 600; color: var(--text-muted); }
+
 .cellMono {
   font-family: var(--font-mono);
   white-space: nowrap;

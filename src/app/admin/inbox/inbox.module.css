@@ -164,7 +164,45 @@
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
+  /* Stated explicitly so a future `user-select: none` on the shell cannot
+     quietly take copying away again. The actual cause of "messages will not
+     copy" was the 15-second poll rebuilding these nodes mid-selection; see
+     the poll effect in page.tsx. */
+  user-select: text;
+  -webkit-user-select: text;
+  position: relative;
 }
+
+/* Untrusted URLs from strangers. Underlined so they read as links even in the
+   light WhatsApp bubbles, where the usual accent colour has poor contrast. */
+.msgLink {
+  color: #0a5cbf;
+  text-decoration: underline;
+  word-break: break-all;
+}
+.bubbleOut .msgLink { color: #075e54; }
+.msgLink:hover { opacity: 0.8; }
+
+/* Hidden until the bubble is hovered — a copy icon on every message at all
+   times competes with the messages themselves. */
+.copyBtn {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  border: 0;
+  background: rgba(17, 27, 33, 0.06);
+  color: rgba(17, 27, 33, 0.62);
+  border-radius: 5px;
+  padding: 3px;
+  line-height: 0;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.bubble:hover .copyBtn { opacity: 1; }
+.copyBtn:hover { background: rgba(17, 27, 33, 0.13); color: #111b21; }
+/* Keyboard users never hover; without this the button is unreachable. */
+.copyBtn:focus-visible { opacity: 1; outline: 2px solid var(--border-accent); }
 
 /* WhatsApp convention, deliberately preserved: outgoing messages keep #dcf8c6,
    WhatsApp's own outgoing green, because users already read it fluently. Both
@@ -184,6 +222,35 @@
   gap: 6px;
   align-items: center;
 }
+
+/* ── Media ───────────────────────────────────────────────────── */
+
+/* Capped so a portrait phone photo cannot take over the whole pane — the
+   conversation is the point, the attachment is part of it. Click opens full
+   size in a new tab. */
+.mediaImage {
+  display: block;
+  max-width: 260px;
+  max-height: 300px;
+  width: auto;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mediaAudio { width: 240px; max-width: 100%; }
+
+.mediaDoc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.mediaCaption { margin-top: 6px; }
+
+.mediaNote { opacity: 0.7; font-size: 12.5px; }
 
 .bubbleFailed { border: 2px solid var(--danger); }
 .failedNote { color: var(--danger); font-size: 11px; margin-top: 3px; }

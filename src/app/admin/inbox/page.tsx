@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Bot, FileText, RefreshCw, Send, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Bot, Check, Copy, FileText, RefreshCw, Send, Sparkles, X } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
+import { supabase } from '@/lib/supabase/client';
 import TemplatePicker from './TemplatePicker';
+import { Linkify } from './Linkify';
 import {
   fetchConversations, fetchDrafts, fetchMessages, sendMessage,
 } from '@/lib/inbox/api';
@@ -30,6 +32,128 @@ function timeAgo(iso: string | null): string {
 
 function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * What to show when a message carries no text.
+ *
+ * A photo sent without a caption stores an empty string, not null — so the
+ * old `m.body ?? fallback` rendered a completely blank bubble and the reader
+ * had no idea anything had been sent. These are usually the lead answering a
+ * question with pictures of their shop; a blank box loses that entirely.
+ */
+function mediaLabel(type: string): string {
+  switch (type) {
+    case 'image':    return 'Photo';
+    case 'video':    return 'Video';
+    case 'audio':    return 'Voice note';
+    case 'document': return 'Document';
+    case 'sticker':  return 'Sticker';
+    case 'location': return 'Location';
+    default:         return 'Attachment';
+  }
+}
+
+/**
+ * Renders whatever the lead actually sent.
+ *
+ * The bucket is private, so nothing can be linked directly — each view mints
+ * a short-lived signed URL. Signing on mount rather than up front means a
+ * thread of forty messages does not sign forty URLs nobody looks at.
+ */
+function MediaView({ m }: { m: InboxMessage }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (m.mediaStatus !== 'stored' || !m.mediaPath) return;
+    let cancelled = false;
+    void supabase.storage.from('wa-media')
+      .createSignedUrl(m.mediaPath, 3600)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error || !data?.signedUrl) { setFailed(true); return; }
+        setUrl(data.signedUrl);
+      });
+    return () => { cancelled = true; };
+  }, [m.mediaPath, m.mediaStatus]);
+
+  // We hold only a pointer to Meta, and Meta expires those. Say so rather
+  // than showing a broken frame.
+  if (m.mediaStatus && m.mediaStatus !== 'stored' && m.mediaStatus !== 'none') {
+    return (
+      <em className={styles.mediaNote}>
+        {mediaLabel(m.type)} — not saved
+        {m.mediaStatus === 'too_large' ? ' (too large)' : ''}
+      </em>
+    );
+  }
+
+  if (failed) return <em className={styles.mediaNote}>{mediaLabel(m.type)} — could not load</em>;
+  if (!url) return <em className={styles.mediaNote}>{mediaLabel(m.type)}…</em>;
+
+  const kind = (m.mediaMime ?? '').split('/')[0];
+
+  if (kind === 'image') {
+    return (
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        {/* Plain <img>: next/image cannot optimise a signed, expiring URL. */}
+        <img src={url} alt={mediaLabel(m.type)} className={styles.mediaImage} />
+      </a>
+    );
+  }
+  if (kind === 'audio') return <audio controls src={url} className={styles.mediaAudio} />;
+  if (kind === 'video') return <video controls src={url} className={styles.mediaImage} />;
+
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={styles.mediaDoc}>
+      <FileText size={14} /> {m.body?.trim() || mediaLabel(m.type)}
+    </a>
+  );
+}
+
+/**
+ * Copy one message to the clipboard.
+ *
+ * Selecting text by hand works, but a bubble is a small target and a drag
+ * that starts inside one and ends outside picks up the timestamp and the
+ * status line too. This copies exactly the message and nothing else.
+ */
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+
+  const copy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // navigator.clipboard is undefined on plain http:// origins other than
+      // localhost, which is exactly how a panel on a LAN address gets served.
+      // Fall back rather than silently doing nothing.
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch { /* nothing more to try */ }
+      document.body.removeChild(ta);
+    }
+    setDone(true);
+    setTimeout(() => setDone(false), 1400);
+  };
+
+  return (
+    <button
+      type="button"
+      className={styles.copyBtn}
+      onClick={copy}
+      title={done ? 'Copied' : 'Copy message'}
+      aria-label="Copy message"
+    >
+      {done ? <Check size={12} /> : <Copy size={12} />}
+    </button>
+  );
 }
 
 function WindowPill({ c }: { c: Conversation }) {
@@ -107,6 +231,19 @@ export default function InboxPage() {
   // no client notification, so without this an agent stares at a stale thread.
   useEffect(() => {
     const t = setInterval(() => {
+      // Hold the refresh while text is being selected inside the thread.
+      //
+      // Refreshing replaces the messages array, React rebuilds every bubble,
+      // and any selection in progress is wiped. Fifteen seconds is easily
+      // short enough to interrupt someone dragging across a long message —
+      // which is the real reason messages "could not be copied". A refresh
+      // deferred by a few seconds costs nothing; losing the selection every
+      // time makes the inbox feel broken.
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.anchorNode
+          && scrollRef.current?.contains(sel.anchorNode)) {
+        return;
+      }
       void loadList();
       if (activeId) void loadThread(activeId);
     }, POLL_MS);
@@ -249,7 +386,9 @@ export default function InboxPage() {
                 </div>
                 <div className={styles.rowPreview}>
                   {c.last_direction === 'out' ? 'You: ' : ''}
-                  {c.last_body ?? 'No messages yet'}
+                  {/* Same empty-string trap as the bubble: a thread whose most
+                      recent message is a photo showed a blank preview line. */}
+                  {c.last_body?.trim() || (c.last_message_at ? 'Attachment' : 'No messages yet')}
                 </div>
                 <div className={styles.rowMeta}>
                   {c.unread > 0 && <span className={styles.unread}>{c.unread}</span>}
@@ -305,7 +444,21 @@ export default function InboxPage() {
                     >
                       {m.type === 'template' && !m.body
                         ? <em>Template sent: {m.templateName}</em>
-                        : (m.body ?? <em>({m.type})</em>)}
+                        : m.mediaPath || (m.mediaStatus && m.mediaStatus !== 'none')
+                          ? (
+                            <>
+                              <MediaView m={m} />
+                              {/* A caption is a real message; it must not be
+                                  swallowed by the attachment it arrived with. */}
+                              {m.body?.trim() && (
+                                <div className={styles.mediaCaption}><Linkify text={m.body} /></div>
+                              )}
+                            </>
+                          )
+                          : (m.body?.trim()
+                            ? <Linkify text={m.body} />
+                            : <em>{mediaLabel(m.type)}</em>)}
+                      {m.body?.trim() && <CopyButton text={m.body} />}
                       <div className={styles.bubbleMeta}>
                         <span>{clockTime(m.createdAt)}</span>
                         {m.direction === 'out' && (

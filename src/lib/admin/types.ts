@@ -54,7 +54,14 @@ export interface Lead {
   /** Estimated deal value in INR */
   estimatedValue: number;
   serviceInterest: string;
+  /** What a HUMAN wrote about this lead. The AI never touches this field. */
   notes: string;
+  /**
+   * One-line summary rewritten by the AI after every WhatsApp exchange.
+   * Read-only from the panel's point of view — editing it here would just be
+   * overwritten on the lead's next message.
+   */
+  aiSummary?: string | null;
   /** Next scheduled follow-up ('' = none scheduled) */
   nextFollowUpDate: string;
   /** Follow-up history, newest first */
@@ -781,6 +788,51 @@ export function formatDateTimeIst(iso: string): string {
     day: 'numeric', month: 'short',
     hour: 'numeric', minute: '2-digit', hour12: true,
   });
+}
+
+/**
+ * Every WhatsApp lead is mirrored into the panel with its first message as the
+ * lead note. Nine out of ten of those are the text our own ad prefills, so
+ * showing it in the list would put the identical sentence on almost every row
+ * — pure noise, and it defeats the point of a note column. The `AD` source
+ * badge already says where they came from.
+ */
+const AD_PREFILL_NOTE = 'I want to purchase ShelfCure software. Share info';
+
+export interface LeadNote {
+  text: string;
+  source: 'follow-up' | 'lead' | 'ai';
+  date?: string;
+}
+
+/**
+ * The most recent thing a human wrote about this lead.
+ *
+ * A follow-up note wins over the lead's own note whenever one exists — it is
+ * newer by definition, and it is what someone learned by actually talking to
+ * them.
+ */
+export function latestNote(lead: Lead): LeadNote | null {
+  const fromFollowUps = [...(lead.followUps ?? [])]
+    .filter((f) => f.note?.trim())
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+
+  if (fromFollowUps) {
+    return { text: fromFollowUps.note.trim(), source: 'follow-up', date: fromFollowUps.date };
+  }
+
+  const own = lead.notes?.trim() ?? '';
+  if (own && !own.startsWith(AD_PREFILL_NOTE)) {
+    return { text: own, source: 'lead' };
+  }
+
+  // Last, always. The AI rewrites this after every exchange, so it is the
+  // freshest thing here — but a human's words outrank a machine's summary of
+  // them, and a telecaller must never wonder whether a colleague wrote this.
+  const ai = lead.aiSummary?.trim() ?? '';
+  if (ai) return { text: ai, source: 'ai' };
+
+  return null;
 }
 
 export function uid(prefix: string): string {

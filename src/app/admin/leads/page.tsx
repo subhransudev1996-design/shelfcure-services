@@ -3,12 +3,12 @@
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Plus, Search, Pencil, Trash2, UserCheck, PhoneCall, Upload, Download, Eye } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, UserCheck, PhoneCall, Upload, Download, Eye, StickyNote, Bot } from 'lucide-react';
 import { useAdmin } from '@/lib/admin/store';
 import {
   type Lead, type LeadStatus,
   LEAD_STATUSES, SERVICE_LINES,
-  labelize, formatINRCompact, formatDate, followUpDueState,
+  labelize, formatINRCompact, formatDate, followUpDueState, latestNote,
 } from '@/lib/admin/types';
 import { csvToLeads, toCsv, downloadCsv, type CsvImportResult } from '@/lib/admin/csv';
 import { Modal, StatusBadge } from '../components';
@@ -27,6 +27,32 @@ function urgencyRank(lead: Lead): number {
   if (due === 'today') return 1;
   if (due === 'upcoming') return 2;
   return 3;
+}
+
+/**
+ * The most recent note, shown inline on the list.
+ *
+ * The point is scanning: knowing "budget is tight, wants to see the preview
+ * first" without opening the lead. Clamped to two lines so one long note
+ * cannot push every other row off the screen, with the full text on hover.
+ */
+function NoteLine({ lead }: { lead: Lead }) {
+  const note = latestNote(lead);
+  if (!note) return null;
+
+  return (
+    <div className={styles.cellNote} title={note.text}>
+      {/* Different icon for a machine summary, so nobody mistakes it for a
+          colleague's note and acts on it as if someone had verified it. */}
+      {note.source === 'ai' ? <Bot size={11} /> : <StickyNote size={11} />}
+      <span>
+        {note.source === 'follow-up' && note.date && (
+          <strong>{formatDate(note.date)} · </strong>
+        )}
+        {note.text}
+      </span>
+    </div>
+  );
 }
 
 function FollowUpCell({ lead }: { lead: Lead }) {
@@ -296,6 +322,7 @@ function LeadsPageInner() {
                         : ''}
                     </span>
                   </Link>
+                  <NoteLine lead={lead} />
                 </td>
                 <td>
                   {lead.email || lead.phone || '—'}

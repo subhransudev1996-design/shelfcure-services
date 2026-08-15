@@ -64,6 +64,15 @@ export interface InboxMessage {
   createdAt: string;
   deliveredAt: string | null;
   readAt: string | null;
+  /** Object path in the private `wa-media` bucket. Needs a signed URL to view. */
+  mediaPath: string | null;
+  mediaMime: string | null;
+  /**
+   * none | pending | stored | failed | too_large.
+   * Anything other than `stored` means we hold only a Meta pointer, and Meta
+   * expires those — so a `failed` row is a photo on a countdown, not a photo.
+   */
+  mediaStatus: string | null;
 }
 
 export interface WaTemplate {
